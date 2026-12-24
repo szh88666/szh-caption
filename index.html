@@ -1,0 +1,3271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SZH 影视 Caption 作业质量管理平台</title>
+<meta name="author" content="SZH">
+<meta name="description" content="SZH 影视 Caption 作业质量管理平台：每日产量、合格率、错因分类与人员质量档案。">
+<meta name="application-name" content="SZH 质量管理平台">
+<meta name="apple-mobile-web-app-title" content="SZH 质量平台">
+<meta name="theme-color" content="#2557d6">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%232557d6'/%3E%3Ctext%20x='32'%20y='41'%20font-family='Arial,Helvetica,sans-serif'%20font-size='22'%20font-weight='bold'%20fill='%23ffffff'%20text-anchor='middle'%3ESZH%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f3f5fa; --card:#fff; --ink:#1c2330; --ink2:#69728a; --ink3:#9aa3b6;
+    --line:#e6e9f2; --primary:#2557d6; --primary-d:#1c45b2; --primary-l:#eef3ff;
+    --ok:#15a05a; --ok-l:#e8f8ee; --blue:#2557d6; --warn:#d9820b; --warn-l:#fdf4e4;
+    --bad:#d0342c; --bad-l:#fdeceb; --purple:#7c4dff;
+    --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; font-size:14px; line-height:1.55;
+  }
+  .app{display:flex; min-height:100vh}
+  /* ============ 侧栏 ============ */
+  .sidebar{
+    width:218px; flex:0 0 218px; background:#fff; border-right:1px solid var(--line);
+    display:flex; flex-direction:column; position:sticky; top:0; height:100vh;
+  }
+  .side-brand{display:flex; gap:10px; align-items:center; padding:18px 18px 16px; border-bottom:1px solid var(--line)}
+  .logo{
+    width:38px;height:38px;border-radius:11px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#3b6ef0,#1c3f9e); color:#fff; font-weight:700; font-size:12px; letter-spacing:.3px;
+    box-shadow:0 6px 16px rgba(37,87,214,.3);
+  }
+  .side-brand .t{font-size:14px; font-weight:700; line-height:1.3}
+  .side-brand .s{font-size:11px; color:var(--ink3); margin-top:2px}
+  .nav{padding:10px 10px 14px; display:flex; flex-direction:column; gap:1px; overflow-y:auto; flex:1}
+  .nav-grp{font-size:10.5px; font-weight:600; color:#9aa3b6; letter-spacing:.8px; padding:12px 12px 5px}
+  .nav-grp:first-child{padding-top:2px}
+  .nav button{
+    display:flex; align-items:center; gap:9px; width:100%; text-align:left; font:inherit; font-size:13px;
+    padding:9px 12px; border:0; border-radius:8px; background:none; color:var(--ink2); cursor:pointer;
+    transition:background .14s,color .14s; position:relative;
+  }
+  .nav button:hover{background:#f5f7fc; color:var(--ink)}
+  .nav button.active{background:var(--primary-l); color:var(--primary); font-weight:600}
+  .nav .ico{width:16px; text-align:center; font-size:14px; opacity:.9}
+  .nav .cnt{
+    margin-left:auto; font-size:11px; background:#eef1f8; color:var(--ink2); border-radius:999px;
+    padding:1px 7px; font-weight:600;
+  }
+  .nav button.active .cnt{background:#dfe8ff; color:var(--primary)}
+  .nav .cnt.hot{background:var(--bad-l); color:var(--bad)}
+  .side-foot{padding:12px 18px 16px; font-size:11px; color:var(--ink3); border-top:1px solid var(--line); line-height:1.7}
+  /* ============ 主区 ============ */
+  .main{flex:1; min-width:0; display:flex; flex-direction:column}
+  .topbar{
+    background:#fff; border-bottom:1px solid var(--line); padding:14px 26px;
+    display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    position:sticky; top:0; z-index:15;
+  }
+  .topbar h1{margin:0; font-size:17px; font-weight:700}
+  .topbar p{margin:2px 0 0; font-size:12px; color:var(--ink3)}
+  .tb-right{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .view{padding:20px 26px 44px; max-width:1320px; width:100%}
+  /* 按钮 */
+  .btn{font:inherit; font-size:13.5px; padding:9px 15px; border-radius:10px; border:1px solid transparent; cursor:pointer; transition:all .14s; white-space:nowrap}
+  .btn.primary{background:var(--primary); color:#fff; box-shadow:0 4px 12px rgba(37,87,214,.22)}
+  .btn.primary:hover{background:var(--primary-d)}
+  .btn.ghost{background:#fff; border-color:var(--line); color:var(--ink)}
+  .btn.ghost:hover{border-color:#c8d2e6; background:#f8fafd}
+  .btn.danger{background:#fff; border-color:#f7cfcc; color:var(--bad)}
+  .btn.danger:hover{background:#fef6f5}
+  .btn.sm{font-size:12.5px; padding:6px 11px; border-radius:8px}
+  .btn.link{background:none; border:0; color:var(--primary); padding:2px 4px; font-size:12.5px}
+  .btn.link:hover{text-decoration:underline}
+  /* 卡片 */
+  .card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+  .card-h{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap}
+  .card-h h3{margin:0; font-size:14px; font-weight:600}
+  .card-h .sub{font-size:12px; color:var(--ink3); font-weight:400; margin-left:6px}
+  .card-b{padding:16px 18px}
+  /* 指标卡 */
+  .kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; margin-bottom:14px}
+  @media (max-width:1040px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .kpi{padding:14px 16px; position:relative; overflow:hidden}
+  .kpi .k{font-size:12px; color:var(--ink2)}
+  .kpi .v{font-size:25px; font-weight:700; line-height:1.2; margin-top:4px; font-variant-numeric:tabular-nums; letter-spacing:-.3px}
+  .kpi .v small{font-size:13px; font-weight:500; color:var(--ink3); margin-left:2px; letter-spacing:0}
+  .kpi .f{font-size:11.5px; color:var(--ink3); margin-top:3px}
+  .kpi.alert .v{color:var(--bad)}
+  /* 布局 */
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px}
+  .grid-3{display:grid; grid-template-columns:1.4fr 1fr; gap:14px; margin-bottom:16px}
+  .mb16{margin-bottom:16px}
+  /* 表格 */
+  .tscroll{overflow-x:auto}
+  /* 产量看板矩阵 */
+  .mx-wrap{overflow:auto; max-height:calc(100vh - 300px); min-height:280px; border-top:1px solid var(--line)}
+  .mx{width:100%; border-collapse:separate; border-spacing:0; font-size:12.5px}
+  .mx th, .mx td{padding:6px; border-bottom:1px solid #eef1f6; white-space:nowrap; text-align:center}
+  .mx thead th{position:sticky; top:0; z-index:2; background:#f8fafc; font-size:11px; color:var(--ink3); font-weight:600}
+  .mx thead th.wk{color:#bf6a5c}
+  .mx .c-name{position:sticky; left:0; z-index:3; background:#fff; text-align:left; min-width:96px; border-right:1px solid var(--line)}
+  .mx thead .c-name{z-index:5; background:#f8fafc}
+  .mx tfoot td{position:sticky; bottom:0; z-index:2; background:#f8fafc; font-weight:700; font-size:12px}
+  .mx tfoot .c-name{z-index:4}
+  .mx tbody tr:hover td{background:#f4f8ff}
+  .mx tbody tr:hover .c-name{background:#f4f8ff}
+  .mx td.cell{font-variant-numeric:tabular-nums; min-width:38px; font-size:12px}
+  .mx td.cell.zero{color:#cfd6e2}
+  .mx td.sum{font-weight:700; color:var(--ink); border-left:1px solid #e6ebf4}
+  .mx td.rw{color:#9a6a12; font-size:11.5px; font-weight:600}
+  .mx td.fail{color:#c0392b; font-size:11.5px; font-weight:600}
+  .mx td.cell.bad{color:#b22b20; font-weight:700; box-shadow:inset 3px 0 0 #e0554a}
+  .mx .badm{display:block; font-style:normal; font-size:9.5px; color:#b22b20; line-height:1; margin-top:1px}
+  .mx td.avg{color:var(--ink3); font-size:11.5px}
+  .mx .rwm{display:block; font-style:normal; font-size:9.5px; color:#a4781f; opacity:.9; line-height:1; margin-top:1px}
+  .mx .who{font-weight:600; cursor:pointer; display:block; font-size:12.5px}
+  .mx .who:hover{color:var(--primary)}
+  .mx .sub2{font-size:10.5px; color:#9aa3b6; font-weight:400}
+  .mx tr.grp td{background:#f3f6fc; text-align:left; font-size:11px; font-weight:600; color:var(--ink2); padding:5px 9px}
+  .mx tr.grp:hover td{background:#eef3fb}
+  table{width:100%; border-collapse:collapse; font-size:13.5px}
+  th{font-size:12px; text-align:left; font-weight:600; color:var(--ink2); padding:10px 14px; background:#fafbfe; border-bottom:1px solid var(--line); white-space:nowrap}
+  td{padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafbff}
+  .num{font-variant-numeric:tabular-nums; white-space:nowrap}
+  .nowrap{white-space:nowrap}
+  .muted{color:var(--ink3); font-size:12px}
+  .name-cell{font-weight:600; cursor:pointer}
+  .name-cell:hover{color:var(--primary)}
+  /* 徽章 */
+  .badge{display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap}
+  .lv-A{background:var(--ok-l); color:#0f7a44}
+  .lv-B{background:var(--primary-l); color:var(--primary)}
+  .lv-C{background:var(--warn-l); color:#a9650a}
+  .lv-D{background:var(--bad-l); color:#b3271f}
+  .lv-none{background:#f1f3f8; color:var(--ink3)}
+  .pill{display:inline-block; padding:1px 8px; border-radius:6px; font-size:11.5px; background:#f1f3f8; color:var(--ink2); white-space:nowrap}
+  /* 进度条 */
+  .prog{height:6px; width:72px; background:#eef1f8; border-radius:999px; overflow:hidden; display:inline-block; vertical-align:middle}
+  .prog i{display:block; height:100%; border-radius:999px; background:var(--primary)}
+  .prog.warn i{background:var(--warn)}
+  .prog.bad i{background:var(--bad)}
+  /* 预警条 */
+  .alert-item{display:flex; gap:12px; padding:13px 16px; border-bottom:1px solid var(--line); align-items:flex-start}
+  .alert-item:last-child{border-bottom:none}
+  .alert-lv{width:4px; align-self:stretch; border-radius:3px; flex:0 0 auto}
+  .lvl-red{background:var(--bad)} .lvl-orange{background:#ef8f26} .lvl-yellow{background:#e8b431} .lvl-project{background:var(--purple)}
+  .alert-main{flex:1; min-width:0}
+  .alert-main .t{font-weight:600; font-size:13.5px}
+  .alert-main .d{font-size:12.5px; color:var(--ink2); margin-top:2px}
+  .alert-main .m{font-size:11.5px; color:var(--ink3); margin-top:4px}
+  .tag-red{background:var(--bad-l); color:var(--bad)}
+  .tag-orange{background:#fdf0e2; color:#c06a08}
+  .tag-yellow{background:#fdf8e3; color:#a3810a}
+  .tag-project{background:#f2eeff; color:#5b34cc}
+  /* 条形图 */
+  .bars{display:flex; flex-direction:column; gap:9px}
+  .bar-row{display:grid; grid-template-columns:96px 1fr 52px; align-items:center; gap:10px}
+  .bar-label{font-size:12.5px; color:var(--ink2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .bar-track{height:9px; background:#eef1f8; border-radius:999px; overflow:hidden}
+  .bar-fill{height:100%; border-radius:999px; transition:width .4s}
+  .bar-val{font-size:12px; color:var(--ink2); text-align:right; font-variant-numeric:tabular-nums}
+  /* 批次堆叠柱状图 */
+  .sb-wrap{display:flex; flex-direction:column; gap:10px}
+  .sb-legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--ink2)}
+  .sb-lg{display:inline-flex; align-items:center; gap:5px}
+  .sb-lg i{width:9px; height:9px; border-radius:2px; display:inline-block}
+  .sb-body{display:flex; align-items:flex-end; gap:6px; padding-top:16px; overflow-x:auto; overflow-y:hidden;
+    scrollbar-width:thin}
+  .sb-body.dense{gap:4px}
+  .sb-col{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:5px}
+  .sb-body.dense .sb-col{flex:0 0 16px; min-width:16px}
+  .sb-num{font-size:11px; color:var(--ink2); font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap}
+  .sb-body.dense .sb-num{font-size:9.5px; letter-spacing:-.3px}
+  .sb-stack{width:100%; max-width:34px; display:flex; flex-direction:column-reverse; justify-content:flex-start;
+    background:#f6f8fd; border-radius:4px 4px 0 0; overflow:hidden}
+  .sb-stack > div{width:100%}
+  .sb-x{font-size:10.5px; color:var(--ink2); white-space:nowrap}
+  .fatal-bar{position:fixed; left:0; right:0; top:0; z-index:99999; background:#d0342c; color:#fff;
+    padding:10px 16px; font-size:13px; display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap}
+  .fatal-bar button{background:#fff; color:#d0342c; border:0; border-radius:6px; padding:4px 11px; font-size:12.5px; cursor:pointer}
+  /* 空态 */
+  .empty{padding:46px 20px; text-align:center; color:var(--ink2)}
+  .empty .ico{font-size:30px; margin-bottom:8px; opacity:.9}
+  .empty p{margin:0 0 14px; font-size:13.5px}
+  /* 筛选栏 */
+  .filters{display:flex; gap:9px; align-items:center; flex-wrap:wrap; padding:13px 16px; border-bottom:1px solid var(--line)}
+  .filters .sp{flex:1 1 180px; min-width:150px}
+  input,select,textarea{
+    font:inherit; font-size:13.5px; padding:8px 11px; border:1px solid var(--line); border-radius:9px; background:#fff;
+    color:var(--ink); outline:none; transition:border-color .14s, box-shadow .14s; width:100%;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,87,214,.11)}
+  select{appearance:none; cursor:pointer; padding-right:28px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%2369728a' stroke-width='1.6'/></svg>");
+    background-repeat:no-repeat; background-position:right 10px center}
+  .filters select{width:auto; min-width:96px}
+  textarea{resize:vertical; min-height:70px; line-height:1.6}
+  /* 分段器 */
+  .seg{display:inline-flex; background:#f1f3f8; border-radius:9px; padding:2px}
+  .seg button{font:inherit; font-size:12.5px; border:0; background:none; padding:6px 11px; border-radius:7px; cursor:pointer; color:var(--ink2)}
+  .seg button.on{background:#fff; color:var(--ink); font-weight:600; box-shadow:0 1px 2px rgba(16,24,40,.08)}
+  /* 案例卡 */
+  .case-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:13px}
+  .case{padding:15px 16px; display:flex; flex-direction:column; gap:8px; cursor:pointer; transition:box-shadow .15s, transform .15s}
+  .case:hover{box-shadow:0 4px 18px rgba(16,24,40,.09); transform:translateY(-1px)}
+  .case .ch{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .case .cv{font-weight:600; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .case .cl{font-size:12.5px; color:var(--ink2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .case .cf{font-size:11.5px; color:var(--ink3); display:flex; justify-content:space-between; gap:8px; margin-top:auto; padding-top:4px}
+  /* 档案头 */
+  .profile{display:flex; gap:16px; align-items:center; padding:18px 20px; flex-wrap:wrap}
+  .avatar{
+    width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#5b8def,#2557d6); color:#fff; font-size:19px; font-weight:700; flex:0 0 auto
+  }
+  .profile .pn{font-size:17px; font-weight:700}
+  .profile .pm{font-size:12.5px; color:var(--ink3); margin-top:2px}
+  .profile-stats{display:flex; gap:26px; margin-left:auto; flex-wrap:wrap}
+  .profile-stats div{text-align:center}
+  .profile-stats .k{font-size:11.5px; color:var(--ink3)}
+  .profile-stats .v{font-size:19px; font-weight:700; font-variant-numeric:tabular-nums}
+  /* 提示条 */
+  .note{background:#f7f9fd; border:1px solid var(--line); border-radius:11px; padding:12px 14px; font-size:12.5px; color:var(--ink2); line-height:1.7}
+  .note b{color:var(--ink)}
+  /* 弹窗 */
+  .modal{position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; justify-content:center; align-items:flex-start; padding:30px 16px 40px; z-index:60; overflow:auto}
+  .modal.open{display:flex}
+  .sheet{background:#fff; width:100%; max-width:720px; border-radius:16px; box-shadow:0 24px 70px rgba(15,23,42,.28); animation:pop .16s ease}
+  @keyframes pop{from{transform:translateY(8px); opacity:.5} to{transform:none; opacity:1}}
+  .sheet-h{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:17px 22px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; border-radius:16px 16px 0 0; z-index:2}
+  .sheet-h h2{margin:0; font-size:15.5px}
+  .sheet-h .s{font-size:12px; color:var(--ink3); margin-top:2px}
+  .xbtn{background:none; border:0; font-size:21px; color:var(--ink3); cursor:pointer; line-height:1; padding:2px 6px; border-radius:8px}
+  .xbtn:hover{background:#f2f4f9; color:var(--ink)}
+  .sheet-b{padding:18px 22px 4px}
+  .sheet-f{display:flex; justify-content:flex-end; gap:9px; padding:13px 22px; border-top:1px solid var(--line); position:sticky; bottom:0; background:#fff; border-radius:0 0 16px 16px}
+  .f2{display:grid; grid-template-columns:1fr 1fr; gap:13px}
+  .f3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:13px}
+  .fld{display:flex; flex-direction:column; gap:5px; margin-bottom:13px}
+  .fld > span{font-size:12px; color:var(--ink2); font-weight:500}
+  .fld > span em{color:var(--bad); font-style:normal}
+  .sec{font-size:11.5px; font-weight:700; color:var(--ink3); letter-spacing:1px; margin:18px 0 11px; display:flex; align-items:center; gap:9px}
+  .sec::after{content:""; flex:1; height:1px; background:var(--line)}
+  .sec:first-child{margin-top:2px}
+  .chips{display:flex; flex-wrap:wrap; gap:7px}
+  .chip{padding:5px 11px; border:1px solid var(--line); border-radius:999px; font-size:12.5px; color:var(--ink2); cursor:pointer; user-select:none; background:#fff; transition:all .12s}
+  .chip:hover{border-color:#c8d2e6}
+  .chip.on{background:var(--primary-l); border-color:#c3d3ff; color:var(--primary); font-weight:600}
+  #toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,12px); background:#1c2330; color:#fff; font-size:13px; padding:10px 17px; border-radius:10px; opacity:0; pointer-events:none; transition:all .2s; z-index:99; box-shadow:0 10px 30px rgba(15,23,42,.25); max-width:80vw}
+  #toast.show{opacity:1; transform:translate(-50%,0)}
+  /* ============ 权限：只读浏览 / 管理员 ============ */
+  body.readonly [data-act="add-daily"],
+  body.readonly [data-act="add-inspect"],
+  body.readonly [data-act="add-member"],
+  body.readonly [data-act="edit-member"],
+  body.readonly [data-act="add-case"],
+  body.readonly [data-act="add-training"],
+  body.readonly [data-act="del-daily"],
+  body.readonly [data-act="del-inspect"],
+  body.readonly [data-act="del-case"],
+  body.readonly [data-act="del-training"],
+  body.readonly [data-act="del-member"],
+  body.readonly [data-act="import"],
+  body.readonly [data-act="paste"],
+  body.readonly [data-act="clear"],
+  body.readonly [data-act="restore-retired"],
+  body.readonly [data-act="backup"],
+  body.readonly [data-act="demo"],
+  body.readonly [data-act="dismiss"],
+  body.readonly [data-act="backup"]{display:none!important}
+  body.readonly .nav button[data-view="data"],
+  body.readonly .nav-grp.admin-grp{display:none!important}
+  /* 小管理员：只放开错误案例库 / 成长档案的编辑入口 */
+  body.readonly.subadmin [data-act="add-case"],
+  body.readonly.subadmin [data-act="del-case"],
+  body.readonly.subadmin [data-act="add-training"],
+  body.readonly.subadmin [data-act="del-training"]{display:inline-flex!important}
+  body.subadmin .nav-grp.admin-grp{display:none!important}
+  /* 合格率摘要条 */
+  .rate-sum{display:flex;flex-wrap:wrap;gap:6px 18px;padding:2px 16px 12px;font-size:12px;color:#5a6579}
+  .rate-sum span{display:inline-flex;align-items:center;gap:5px}
+  .rate-sum .dot{width:8px;height:8px;border-radius:50%;background:#9aa3b6;display:inline-block;flex:none}
+  .rate-sum .dot.ok{background:#15a05a}
+  .rate-sum .dot.bad{background:#d0342c}
+  .rate-sum .dot.mid{background:#d9820b}
+  .rate-sum .dot.line{background:#15a05a;border-radius:1px;height:2px;width:14px}
+  /* 响应式 */
+  @media (max-width:1080px){
+    .grid-2,.grid-3{grid-template-columns:1fr}
+  }
+  @media (max-width:860px){
+    .app{flex-direction:column}
+    .sidebar{width:100%; flex:none; height:auto; position:static; flex-direction:column}
+    .side-brand{padding:13px 16px}
+    .side-foot{display:none}
+    .nav{flex-direction:row; overflow-x:auto; padding:8px 10px; border-top:1px solid var(--line)}
+    .nav-grp{display:none}
+    .nav button{white-space:nowrap; padding:8px 12px}
+    .nav .cnt{display:none}
+    .view{padding:14px 14px 40px}
+    .topbar{padding:12px 14px; position:static}
+    .profile-stats{margin-left:0; width:100%; gap:18px}
+    .f2,.f3{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="logo">SZH</div>
+      <div>
+        <div class="t">SZH 质量管理</div>
+        <div class="s">影视 Caption 项目看板</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-grp">生产看板</div>
+      <button data-act="nav" data-view="overview" class="active"><span class="ico">◈</span>总览驾驶舱</button>
+      <button data-act="nav" data-view="output"><span class="ico">▦</span>每日产量看板</button>
+      <div class="nav-grp">质量管理</div>
+      <button data-act="nav" data-view="staff"><span class="ico">☷</span>人员质量监控<span class="cnt" id="navStaff">0</span></button>
+      <button data-act="nav" data-view="errors"><span class="ico">◔</span>质量板块 · 错因分析</button>
+      <button data-act="nav" data-view="alerts"><span class="ico">⚑</span>质量预警<span class="cnt hot" id="navAlert" style="display:none">0</span></button>
+      <button data-act="nav" data-view="cases"><span class="ico">▤</span>错误案例库<span class="cnt" id="navCase">0</span></button>
+      <button data-act="nav" data-view="growth"><span class="ico">↗</span>成长档案</button>
+      <div class="nav-grp admin-grp">数据维护</div>
+      <button data-act="nav" data-view="data"><span class="ico">⇪</span>数据录入与导入</button>
+    </nav>
+    <div class="side-foot">
+      <span id="verTag">v2026.12.25.7</span> · SZH 质量管理平台<br>
+      <span id="modeTag">只读浏览</span><br>
+      数据源 · 团队共享表<br>同步 12-25 01:29</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">总览驾驶舱</h1>
+        <p id="pageSub">今日与近 7 日的项目质量概况</p>
+      </div>
+      <div class="tb-right">
+        <span id="adminBadge" class="badge" style="display:none;background:#eef3ff;color:#2557d6">管理员 · SZH</span>
+        <a class="btn" id="collabBtn" href="https://my.feishu.cn/app/LwOUbeDsVaoxpDs6ft7cgp4q6sb" target="_blank" rel="noopener" style="text-decoration:none;margin-right:8px;display:none">协作录入</a><button class="btn ghost" id="loginBtn" data-act="admin-login">管理员登录</button>
+        <button class="btn ghost" id="logoutBtn" data-act="admin-logout" style="display:none">退出管理</button>
+        <button class="btn ghost" data-act="add-daily">+ 录入日报</button>
+        <button class="btn primary" data-act="add-inspect">+ 抽检记录</button>
+      </div>
+    </header>
+    <div class="view" id="view"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json" style="display:none">
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= 基础工具 ================= */
+  const KEY = 'caption_qm_v1';
+  // 管理员口令：掌握口令的人可录入/修改数据，其他人只能只读浏览
+  // 要换口令，改下面这一行的 ADMIN_PIN 即可
+  const ADMIN_PIN = 'szh888';   // 管理员（SZH）：全部板块与全部数据
+  const SUB_PIN = 'szh666';     // 小管理员：仅维护错误案例库与成长档案
+  const SUB_NAME = '小卡拉米';
+  const ADMIN_KEY = 'caption_qm_admin';
+  const storeGet = k => { try{ return sessionStorage.getItem(k) || localStorage.getItem(k) || ''; }catch(e){ return ''; } };
+  // 角色：owner = 管理员 / sub = 小管理员 / '' = 只读
+  const roleOf = () => {
+    const v = storeGet(ADMIN_KEY);
+    if(v === ADMIN_PIN || v === 'owner') return 'owner';
+    if(v === SUB_PIN || v === 'sub') return 'sub';
+    return '';
+  };
+  const isAdmin = () => roleOf() === 'owner';
+  const isSub = () => roleOf() === 'sub';
+  const roleName = () => roleOf() === 'owner' ? '管理员 · SZH' : (roleOf() === 'sub' ? '小管理员 · ' + SUB_NAME : '只读浏览');
+  // 小管理员可执行的写操作白名单
+  const SUB_OK = { 'add-case':1, 'save-case':1, 'del-case':1, 'add-training':1, 'save-training':1, 'del-training':1 };
+  const setAdmin = v => {
+    try{
+      if(v === true) v = 'owner';
+      if(v){ sessionStorage.setItem(ADMIN_KEY, v); localStorage.setItem(ADMIN_KEY, v); }
+      else { sessionStorage.removeItem(ADMIN_KEY); localStorage.removeItem(ADMIN_KEY); }
+    }catch(e){}
+  };
+  // 首次打开（该浏览器尚无任何数据）时预置的人员名单：姓名 / 小组(基地) / 岗位 / 批次
+  const SEED_MEMBERS = [
+    ["倪晗冰","泰安","标注","11"],
+    ["李昱莹","泰安","标注","11"],
+    ["左淑琪","泰安","标注","11"],
+    ["钟玉婷","宜宾","标注","11"],
+    ["陶云霞","宜宾","标注","11"],
+    ["邹后萍","重庆","标注","16"],
+    ["关欣宇","泰安","标注","16"],
+    ["贾同姣","泰安","标注","16"],
+    ["赵惜菡","泰安","标注","16"],
+    ["郑敏敏","泰安","标注","16"],
+    ["王海波","重庆","标注","16"],
+    ["和林杉","泰安","质检","16"],
+    ["秦嘉鑫","泰安","质检","04"],
+    ["赵琳","泰安","质检","04"],
+    ["周睿琪","泰安","质检","04"],
+    ["张建睿","泰安","质检","04"],
+    ["夏鹏飞","泰安","质检","04"],
+    ["赵文菡","泰安","标注","04"],
+    ["任颖","泰安","标注","04"],
+    ["张素雅","泰安","质检","04"]
+  ];
+  // 淘汰 / 离职人员：名单外的历史数据按用户口径不统计，导入时也不自动重建
+  const SEED_RETIRED = ['李菊华','苏耀辉','李玲','崔莹','冯丹丹','周孜睿','周诗雨','张文静','田梓杨','梁嘉泽'];
+  // 内置产量种子（[姓名, 日期, 正式产量, 重标包数]，由 04/11/16 批产量明细逐行汇总，已剔除淘汰人员与未来日期）
+  // 队列里带「重标」的行只记进第 4 项，不计入产量
+  // 作用：在任何浏览器/设备上首次打开都能直接看到真实产能曲线，不再依赖本机缓存
+  const SEED_DAILIES = [
+    ["关欣宇","2026-12-15",3,2,0,3],
+    ["和林杉","2026-12-15",4,0,4,0],
+    ["贾同姣","2026-12-15",3,1,0,3],
+    ["李昱莹","2026-12-15",3,1,0,3],
+    ["倪晗冰","2026-12-15",3,0,0,3],
+    ["秦嘉鑫","2026-12-15",4,0,4,0],
+    ["任颖","2026-12-15",3,0,3,0],
+    ["陶云霞","2026-12-15",1,0,1,0],
+    ["王海波","2026-12-15",5,0,5,0],
+    ["夏鹏飞","2026-12-15",3,0,3,0],
+    ["张建睿","2026-12-15",1,0,1,0],
+    ["张素雅","2026-12-15",3,0,3,0],
+    ["赵琳","2026-12-15",4,0,4,0],
+    ["赵文菡","2026-12-15",4,0,4,0],
+    ["赵惜菡","2026-12-15",3,1,0,3],
+    ["郑敏敏","2026-12-15",3,1,0,3],
+    ["钟玉婷","2026-12-15",3,1,0,3],
+    ["周睿琪","2026-12-15",4,0,4,0],
+    ["邹后萍","2026-12-15",3,1,0,3],
+    ["左淑琪","2026-12-15",3,0,0,3],
+    ["关欣宇","2026-12-16",3,2,0,3],
+    ["和林杉","2026-12-16",5,2,5,0],
+    ["贾同姣","2026-12-16",2,1,0,2],
+    ["李昱莹","2026-12-16",3,2,0,3],
+    ["倪晗冰","2026-12-16",3,2,0,3],
+    ["秦嘉鑫","2026-12-16",3,0,3,0],
+    ["任颖","2026-12-16",3,0,3,0],
+    ["陶云霞","2026-12-16",3,0,3,0],
+    ["王海波","2026-12-16",5,0,5,0],
+    ["夏鹏飞","2026-12-16",3,0,3,0],
+    ["张建睿","2026-12-16",1,0,1,0],
+    ["张素雅","2026-12-16",3,0,3,0],
+    ["赵琳","2026-12-16",3,0,3,0],
+    ["赵文菡","2026-12-16",3,0,3,0],
+    ["赵惜菡","2026-12-16",3,2,0,3],
+    ["郑敏敏","2026-12-16",3,2,0,3],
+    ["钟玉婷","2026-12-16",3,2,0,3],
+    ["周睿琪","2026-12-16",4,0,4,0],
+    ["邹后萍","2026-12-16",3,2,0,3],
+    ["左淑琪","2026-12-16",3,2,0,3],
+    ["关欣宇","2026-12-17",3,1,0,3],
+    ["和林杉","2026-12-17",5,0,5,0],
+    ["贾同姣","2026-12-17",3,1,0,3],
+    ["李昱莹","2026-12-17",3,0,0,3],
+    ["倪晗冰","2026-12-17",3,0,0,3],
+    ["秦嘉鑫","2026-12-17",3,0,3,0],
+    ["任颖","2026-12-17",3,0,3,0],
+    ["陶云霞","2026-12-17",4,0,1,3],
+    ["王海波","2026-12-17",5,0,5,0],
+    ["夏鹏飞","2026-12-17",3,0,3,0],
+    ["张素雅","2026-12-17",3,0,3,0],
+    ["赵琳","2026-12-17",4,0,4,0],
+    ["赵文菡","2026-12-17",3,0,0,3],
+    ["赵惜菡","2026-12-17",3,0,0,3],
+    ["郑敏敏","2026-12-17",3,0,0,3],
+    ["钟玉婷","2026-12-17",3,0,0,3],
+    ["周睿琪","2026-12-17",4,0,4,0],
+    ["邹后萍","2026-12-17",3,1,0,3],
+    ["左淑琪","2026-12-17",3,0,0,3],
+    ["关欣宇","2026-12-18",3,0,0,3],
+    ["和林杉","2026-12-18",4,0,4,0],
+    ["贾同姣","2026-12-18",3,1,0,3],
+    ["李昱莹","2026-12-18",3,2,0,3],
+    ["倪晗冰","2026-12-18",3,0,0,3],
+    ["秦嘉鑫","2026-12-18",4,0,4,0],
+    ["任颖","2026-12-18",3,0,3,0],
+    ["陶云霞","2026-12-18",3,1,0,3],
+    ["王海波","2026-12-18",5,1,5,0],
+    ["夏鹏飞","2026-12-18",3,0,3,0],
+    ["张建睿","2026-12-18",2,0,2,0],
+    ["张素雅","2026-12-18",3,0,3,0],
+    ["赵琳","2026-12-18",4,0,4,0],
+    ["赵文菡","2026-12-18",3,0,0,3],
+    ["赵惜菡","2026-12-18",3,2,0,3],
+    ["郑敏敏","2026-12-18",3,0,0,3],
+    ["钟玉婷","2026-12-18",3,3,0,3],
+    ["周睿琪","2026-12-18",4,0,4,0],
+    ["邹后萍","2026-12-18",3,2,0,3],
+    ["左淑琪","2026-12-18",3,2,0,3],
+    ["关欣宇","2026-12-19",3,1,0,3],
+    ["贾同姣","2026-12-19",3,1,0,3],
+    ["李昱莹","2026-12-19",3,2,0,3],
+    ["倪晗冰","2026-12-19",2,0,0,2],
+    ["秦嘉鑫","2026-12-19",3,0,3,0],
+    ["陶云霞","2026-12-19",3,1,0,3],
+    ["王海波","2026-12-19",4,2,4,0],
+    ["夏鹏飞","2026-12-19",4,0,4,0],
+    ["张建睿","2026-12-19",4,0,4,0],
+    ["张素雅","2026-12-19",3,0,3,0],
+    ["赵琳","2026-12-19",4,0,4,0],
+    ["赵文菡","2026-12-19",3,0,0,3],
+    ["赵惜菡","2026-12-19",3,0,0,3],
+    ["钟玉婷","2026-12-19",3,3,0,3],
+    ["周睿琪","2026-12-19",4,0,4,0],
+    ["邹后萍","2026-12-19",3,2,0,3],
+    ["左淑琪","2026-12-19",3,2,0,3],
+    ["倪晗冰","2026-12-20",1,1,0,1],
+    ["和林杉","2026-12-21",4,1,4,0],
+    ["贾同姣","2026-12-21",3,1,0,3],
+    ["李昱莹","2026-12-21",3,0,0,3],
+    ["倪晗冰","2026-12-21",2,0,0,2],
+    ["秦嘉鑫","2026-12-21",4,0,4,0],
+    ["任颖","2026-12-21",3,2,0,3],
+    ["王海波","2026-12-21",3,2,3,0],
+    ["夏鹏飞","2026-12-21",4,0,4,0],
+    ["张建睿","2026-12-21",4,0,4,0],
+    ["张素雅","2026-12-21",3,0,3,0],
+    ["赵琳","2026-12-21",3,0,3,0],
+    ["赵文菡","2026-12-21",3,0,0,3],
+    ["赵惜菡","2026-12-21",3,2,0,3],
+    ["钟玉婷","2026-12-21",3,3,0,3],
+    ["周睿琪","2026-12-21",4,0,4,0],
+    ["邹后萍","2026-12-21",3,2,0,3],
+    ["左淑琪","2026-12-21",3,1,0,3],
+    ["关欣宇","2026-12-22",3,1,0,3],
+    ["和林杉","2026-12-22",4,0,4,0],
+    ["贾同姣","2026-12-22",3,2,0,3],
+    ["李昱莹","2026-12-22",3,2,0,3],
+    ["倪晗冰","2026-12-22",4,3,0,4],
+    ["秦嘉鑫","2026-12-22",3,0,3,0],
+    ["任颖","2026-12-22",3,2,0,3],
+    ["陶云霞","2026-12-22",3,0,0,3],
+    ["王海波","2026-12-22",3,2,0,3],
+    ["夏鹏飞","2026-12-22",4,0,4,0],
+    ["张建睿","2026-12-22",4,0,4,0],
+    ["张素雅","2026-12-22",3,0,3,0],
+    ["赵琳","2026-12-22",4,0,4,0],
+    ["赵文菡","2026-12-22",3,1,0,3],
+    ["赵惜菡","2026-12-22",3,1,0,3],
+    ["郑敏敏","2026-12-22",3,1,0,3],
+    ["钟玉婷","2026-12-22",3,2,0,3],
+    ["周睿琪","2026-12-22",4,0,4,0],
+    ["邹后萍","2026-12-22",3,2,0,3],
+    ["左淑琪","2026-12-22",3,2,0,3],
+    ["关欣宇","2026-12-23",2,2,0,2],
+    ["和林杉","2026-12-23",3,1,3,0],
+    ["贾同姣","2026-12-23",2,1,0,2],
+    ["李昱莹","2026-12-23",2,0,0,2],
+    ["倪晗冰","2026-12-23",1,1,0,1],
+    ["秦嘉鑫","2026-12-23",3,0,3,0],
+    ["任颖","2026-12-23",2,0,0,2],
+    ["陶云霞","2026-12-23",2,2,0,2],
+    ["王海波","2026-12-23",2,3,0,2],
+    ["夏鹏飞","2026-12-23",3,0,3,0],
+    ["张建睿","2026-12-23",3,0,3,0],
+    ["张素雅","2026-12-23",3,0,3,0],
+    ["赵琳","2026-12-23",3,1,3,0],
+    ["赵文菡","2026-12-23",2,0,0,2],
+    ["赵惜菡","2026-12-23",2,1,0,2],
+    ["郑敏敏","2026-12-23",2,1,0,2],
+    ["钟玉婷","2026-12-23",2,3,0,2],
+    ["周睿琪","2026-12-23",3,1,3,0],
+    ["邹后萍","2026-12-23",2,3,0,2],
+    ["左淑琪","2026-12-23",2,1,0,2],
+    ["关欣宇","2026-12-24",3,1,0,3],
+    ["和林杉","2026-12-24",4,0,4,0],
+    ["倪晗冰","2026-12-24",3,1,0,3],
+    ["秦嘉鑫","2026-12-24",3,1,3,0],
+    ["任颖","2026-12-24",3,1,0,3],
+    ["陶云霞","2026-12-24",3,1,0,3],
+    ["王海波","2026-12-24",3,1,0,3],
+    ["夏鹏飞","2026-12-24",2,1,2,0],
+    ["张建睿","2026-12-24",4,0,4,0],
+    ["张素雅","2026-12-24",3,1,3,0],
+    ["赵琳","2026-12-24",4,2,4,0],
+    ["赵文菡","2026-12-24",3,1,0,3],
+    ["赵惜菡","2026-12-24",3,1,0,3],
+    ["郑敏敏","2026-12-24",3,1,0,3],
+    ["周睿琪","2026-12-24",3,0,3,0],
+    ["邹后萍","2026-12-24",1,0,0,1],
+    ["左淑琪","2026-12-24",3,0,0,3],
+    ["倪晗冰","2026-12-25",1,0,0,1]
+  ];
+  // 错因台账（12.17-12.21 质检标注核对表，仅保留在册 20 人；名单外人员属淘汰人员已剔除）
+  // 每行：[日期, 姓名, 错误类别, 错误原文片段]
+  const QC_BOARD_ORDER = ["静态信息","空间方位","主体","镜头","动作","表达规范","时序","基调","摘要","场景","特效/转场","声音","其他"];
+  const QC_CAT_MAP = {"静态信息错误":["静态信息","P0","错误"],"空间方位错误":["空间方位","P0","错误"],"静态信息遗漏":["静态信息","P1","遗漏"],"主体描述错误":["主体","P0","错误"],"主体描述遗漏":["主体","P1","遗漏"],"运镜错误":["镜头","P0","错误"],"动作描述缺失":["动作","P0","遗漏"],"动作描述错误":["动作","P0","错误"],"景别错误":["镜头","P0","错误"],"空间方位遗漏":["空间方位","P0","遗漏"],"运镜缺失":["镜头","P0","遗漏"],"错字漏字":["表达规范","P2","表达"],"时序错误":["时序","P0","错误"],"基调错误/明显不契合":["基调","P0","错误"],"摘要遗漏关键信息":["摘要","P1","遗漏"],"表述不通顺无法理解":["表达规范","P1","表达"],"动作描述过度推测":["动作","P1","推测"],"完整描述里的场景描述重复":["场景","P2","冗余"],"场景详细程度划定有误":["场景","P1","错误"],"场景描述错误":["场景","P0","错误"],"基调描述过泛":["基调","P1","过泛"],"主体指代错误":["主体","P0","错误"],"完整描述里的主体缺失":["主体","P1","遗漏"],"格式不规范":["表达规范","P1","格式"],"场景方位描述不准确":["场景","P2","不精确"],"字幕错漏":["静态信息","P1","错误/遗漏"],"基调过度推测":["基调","P1","推测"],"主体指代遗漏/冗余":["主体","P2","冗余"],"摘要冗余":["摘要","P2","冗余"],"视角错误":["镜头","P0","错误"],"其他文字图标识别错误":["静态信息","P0","错误"],"场景划分错误":["场景","P1","错误"],"摘要描述错误":["摘要","P0","错误"],"切镜缺失/错误":["镜头","P0","遗漏"],"切镜描述错误":["镜头","P0","错误"],"场景描述缺失":["场景","P1","遗漏"],"完整描述里的场景描述缺失":["场景","P1","遗漏"],"景别缺失":["镜头","P1","遗漏"],"特效/转场错误":["特效/转场","P0","错误"],"断句不恰当":["表达规范","P2","表达"],"人声特质错误":["声音","P0","错误"],"人声内容错误":["声音","P0","错误"],"人声内容遗漏":["声音","P0","遗漏"],"场景方位描述错误":["场景","P0","错误"],"主体描述过泛":["主体","P0","过泛"],"IP识别错误":["主体","P0","错误"],"摘要过于表层":["摘要","P1","过泛"],"摘要过度推测":["摘要","P1","推测"],"动作描述过泛/不精确":["动作","P1","过泛/不精确"],"视角缺失":["镜头","P1","遗漏"],"其他镜头设计错误":["镜头","P0","错误"],"其他镜头设计缺失":["镜头","P1","遗漏"],"时序遗漏":["时序","P1","遗漏"],"特效/转场遗漏":["特效/转场","P1","遗漏"],"人声特质缺失":["声音","P1","遗漏"],"人声状态错误":["声音","P0","错误"],"人声状态缺失":["声音","P1","遗漏"],"方言&口音类型错误/遗漏":["声音","P1","错误/遗漏"],"人声呈现形式错误/遗漏":["声音","P1","错误/遗漏"],"bgm情绪氛围错误":["声音","P0","错误"],"bgm关键乐器错误":["声音","P0","错误"],"bgm关键乐器缺失":["声音","P0","遗漏"],"bgm风格错误":["声音","P0","错误"],"bgm人声描述错误/缺失":["声音","P1","错误/遗漏"],"音效错误":["声音","P0","错误"],"音效缺失":["声音","P1","遗漏"],"音效描述冗余/幻觉":["声音","P1","冗余/幻觉"],"视频其他问题":["其他","","其他"],"音频其他问题":["其他","","其他"],"视频-降档自由度":["其他","","降档"],"音频-降档自由度":["其他","","降档"]};
+  const QC_ROWS = [
+    ["2026-12-17","赵惜菡","静态信息错误","浅色垂直物体垂直删掉；左侧脸部微弱灰白高光删"],
+    ["2026-12-17","赵惜菡","动作描述错误","将头缓慢向自身左侧旋转，旋转改为转动"],
+    ["2026-12-17","李昱莹","主体描述遗漏","补充领口上夹着的黑色麦克风"],
+    ["2026-12-17","李昱莹","主体描述错误","深色短胡须改为络腮胡"],
+    ["2026-12-17","李昱莹","摘要描述错误","在[Scene 1]中改为在灰白墙面前"],
+    ["2026-12-17","李昱莹","完整描述里的主体缺失","补充睡袍男子侧身面对镜头"],
+    ["2026-12-17","李昱莹","表述不通顺无法理解","画面右侧坐姿删掉，读不通顺且有歧义"],
+    ["2026-12-17","李昱莹","景别错误","近景改为中近景，看见小肚腩不算近景"],
+    ["2026-12-17","李昱莹","空间方位错误","左侧加画面；画面中央改为画面中间"],
+    ["2026-12-17","李昱莹","运镜缺失","运镜建议按时序写：后拉同时补充轻微左摇"],
+    ["2026-12-17","李昱莹","动作描述过度推测","继续轻拍没看见这个动作"],
+    ["2026-12-17","李昱莹","动作描述错误","低头与其相视一眼不对，并没有相视"],
+    ["2026-12-17","左淑琪","基调错误/明显不契合","探店不太对改下"],
+    ["2026-12-17","左淑琪","基调描述过泛","补充色彩"],
+    ["2026-12-17","左淑琪","场景描述缺失","补充落地窗外可见的场景"],
+    ["2026-12-17","左淑琪","主体描述错误","白色鞋子改灰白配色；黑色圆形图案颜色不对"],
+    ["2026-12-17","左淑琪","主体描述遗漏","感觉可以补充下他的鞋；补充主体的腿"],
+    ["2026-12-17","左淑琪","完整描述里的主体缺失","拍摄者同行者改为具体id指代"],
+    ["2026-12-17","左淑琪","格式不规范","补充竖屏；跳切缺少[]；多处画面跳切格式错误"],
+    ["2026-12-17","左淑琪","切镜描述错误","白色区域改白色立柱，这是跳切后的场景变化为何写这；开头的跳切删掉"],
+    ["2026-12-17","左淑琪","运镜错误","镜头后移改为后拉；顺时针旋转错误；后移改后摇；运镜乱写"],
+    ["2026-12-17","左淑琪","运镜缺失","补充上摇"],
+    ["2026-12-17","左淑琪","空间方位错误","位于画面近处中间错误，人家在画外；皮鞋尖端改画面下方中间"],
+    ["2026-12-21","贾同姣","基调错误/明显不契合","实拍复古风格人像竖屏展示视频片段太长不通顺"],
+    ["2026-12-21","贾同姣","基调过度推测","剪辑节奏舒缓删掉，不觉得舒缓"],
+    ["2026-12-21","贾同姣","静态信息错误","描述抽象看不清写深色物体；前景下方毛绒物不对"],
+    ["2026-12-21","贾同姣","静态信息遗漏","可以描述下天花板"],
+    ["2026-12-21","贾同姣","主体描述错误","细窄肩带搭于肩头多余删掉"],
+    ["2026-12-21","贾同姣","景别错误","多镜头中近景与胸部及以上冲突；近景改中近景"],
+    ["2026-12-21","贾同姣","空间方位错误","转向正前方改面部朝向镜头；身体右转头部左转方向错误"],
+    ["2026-12-21","贾同姣","动作描述缺失","补充下她的表情"],
+    ["2026-12-21","贾同姣","动作描述过度推测","头部转向镜头这个动作没看出来"],
+    ["2026-12-21","贾同姣","切镜缺失/错误","镜头10消失掉了直接就11了"],
+    ["2026-12-21","贾同姣","错字漏字","错别字，右肩松起"],
+    ["2026-12-21","左淑琪","静态信息错误","地面浅米黄色颜色不对；横幅是灰色的文字颜色不止黑色"],
+    ["2026-12-21","左淑琪","其他文字图标识别错误","MMA market 10改为MMAmarket.ru；TRASH MASK应为TRAINING MASK；HAPPNESS多了个S"],
+    ["2026-12-21","左淑琪","静态信息遗漏","补充笼外围格纹地面；补充红色小标志；补充灰色绿色黄色模糊字母"],
+    ["2026-12-21","左淑琪","主体描述错误","皮肤汗湿光泽删；左胸前蓝色徽章改蓝白配色；黑色手套改黑灰配色"],
+    ["2026-12-21","左淑琪","主体描述遗漏","补充腿上的纹身；补充灰色绿色黄色字样；短裤侧面描述缺失"],
+    ["2026-12-21","左淑琪","表述不通顺无法理解","读不通顺且字母错误；后远跟拍错别字；圆扣读不通改下"],
+    ["2026-12-21","左淑琪","摘要冗余","开头光头打金发动作描述过于详细，删掉"],
+    ["2026-12-21","左淑琪","场景方位描述不准确","画面中部后方方位词不规范"],
+    ["2026-12-21","左淑琪","空间方位错误","圆形改弧形首帧看不到整个圆形；中景改中全景"],
+    ["2026-12-21","左淑琪","运镜错误","上仰改为上摇；补充右摇运镜带来的场景变化"],
+    ["2026-12-21","左淑琪","运镜缺失","补充镜头右摇场景及人物出画入画"],
+    ["2026-12-21","左淑琪","完整描述里的场景描述重复","场景不用再复述一遍很冗余，直接写沿用镜头1场景"],
+    ["2026-12-21","倪晗冰","主体指代遗漏/冗余","男舞伴删除主体"],
+    ["2026-12-21","倪晗冰","静态信息遗漏","添加画面后方闪烁紫灯描写；19.5-23.5s男伴舞跑出画"],
+    ["2026-12-21","倪晗冰","动作描述缺失","约23s时主体1短暂出画没写"],
+    ["2026-12-21","邹后萍","静态信息错误","未见纤维改斑驳做旧，也不是画布；水印五角星颜色不对"],
+    ["2026-12-21","邹后萍","主体描述错误","未见项链；花朵颜色描述错误；领口花纹与右肩不一样；手腕装饰佩戴了两个"],
+    ["2026-12-21","邹后萍","主体描述遗漏","头发竖起样式建议描写"],
+    ["2026-12-21","邹后萍","空间方位错误","横幅位置错误；首帧静态位置写错了"],
+    ["2026-12-21","邹后萍","静态信息遗漏","建议加照片与画面后方水彩水墨有层次感；首帧静态左边照片不全是线条"],
+    ["2026-12-21","邹后萍","运镜缺失","0-7.2镜头左右晃动未写；镜头2镜头左右晃动建议加上；镜头4未加镜头左右晃动"],
+    ["2026-12-21","邹后萍","景别错误","镜头2是全景可以把中删了"],
+    ["2026-12-21","邹后萍","动作描述错误","镜头2男子描述动作不准确"],
+    ["2026-12-21","赵惜菡","静态信息错误","带圆形高光的半透明蓝色圆珠不准确，改为带白色高光；小生物改青白色"],
+    ["2026-12-21","赵惜菡","主体描述错误","纹饰不好描述简单描写即可；浅色不准确改为浅青白色"],
+    ["2026-12-21","赵惜菡","基调错误/明显不契合","剪辑删除或改为整体"],
+    ["2026-12-18","邹后萍","基调错误/明显不契合","与彩色纹身删掉吧"],
+    ["2026-12-18","邹后萍","主体描述错误","和八字胡删；双前臂改双臂；右臂臂章写了两次；条纹衬衫更像格纹"],
+    ["2026-12-18","邹后萍","错字漏字","后左侧裤带错别字"],
+    ["2026-12-18","邹后萍","主体描述遗漏","左臂红白圆臂章缺失；领口红色刺绣缺失；补充左胸徽章色块；补充首饰耳环戒指"],
+    ["2026-12-18","邹后萍","静态信息错误","黑白网格带金色把手锅改黑白格纹装饰罐；出画的应是棕发女子"],
+    ["2026-12-18","邹后萍","景别错误","起初取景其胸部以上不对改掉；景别变为近景"],
+    ["2026-12-18","邹后萍","空间方位错误","侧对镜头改侧身面对镜头；背对镜头改侧身背对镜头；画面右侧改画面近处右侧"],
+    ["2026-12-18","邹后萍","场景方位描述不准确","画面左侧前近处露出椅子，方位多字"],
+    ["2026-12-18","邹后萍","运镜错误","镜头随之向右微摇改为下摇"],
+    ["2026-12-18","邹后萍","运镜缺失","补充先前推，接着轻微左摇并后拉；补充景别变化"],
+    ["2026-12-18","邹后萍","静态信息遗漏","补充地板颜色；补充画面后方右侧的灯；补充吊灯转动；补充光斑"],
+    ["2026-12-18","邹后萍","动作描述错误","拉动桌布爬动作不对，只是跪坐准备起身"],
+    ["2026-12-18","邹后萍","动作描述缺失","补充棕发女子右转身动作；补充黑道服男子头部左偏动作；补充吐舌头转头"],
+    ["2026-12-18","李昱莹","错字漏字","改最后句号；面向向多字删"],
+    ["2026-12-18","李昱莹","其他文字图标识别错误","巴黎圣日耳曼队徽不准确，不了解直接写图案颜色标志"],
+    ["2026-12-18","李昱莹","主体描述错误","不建议写中东，无法确定，写白人就可以"],
+    ["2026-12-18","李昱莹","摘要遗漏关键信息","补充画面先展示两人合影照片；主体中未定义反戴黑帽男子"],
+    ["2026-12-18","李昱莹","空间方位错误","画面左侧黑色围栏应写合照左侧偏上方，避免与画面混淆"],
+    ["2026-12-18","李昱莹","运镜错误","照片前推建议改为照片微晃朝镜头缓慢放大，前推主体应是镜头"],
+    ["2026-12-18","李昱莹","空间方位遗漏","首帧建议写清楚主体位于画面XX身体朝向镜头；用纵深方位词区分场景物体位置"],
+    ["2026-12-18","李昱莹","动作描述过度推测","首帧静态并非主体做的动作，建议删除"],
+    ["2026-12-18","李昱莹","切镜描述错误","镜头左摇后面怎么分镜头了，镜头4应为镜头3；补充最后两个镜头是跳切"],
+    ["2026-12-18","倪晗冰","空间方位错误","车辆与店铺方位不明确；牌子被灌木遮挡是画面左侧"],
+    ["2026-12-18","倪晗冰","静态信息遗漏","阴影部分未描述；天空没写；遮阳板图案未描述；透过车门可见垃圾桶"],
+    ["2026-12-18","倪晗冰","静态信息错误","黑色中央扶手箱删除中央两字；车辆颜色可补为黑白两色"],
+    ["2026-12-18","倪晗冰","主体描述遗漏","主体1左手无名指戴银色戒指"],
+    ["2026-12-18","倪晗冰","主体描述错误","成年改成中年"],
+    ["2026-12-18","倪晗冰","景别错误","远景建议改成全景"],
+    ["2026-12-18","倪晗冰","空间方位遗漏","首帧静态未描写画面左侧建筑；主体被遮挡未补充"],
+    ["2026-12-18","倪晗冰","动作描述缺失","主体1走进阴影里及光影效果未添加；侧对镜头面向画面右侧应提前写"],
+    ["2026-12-18","倪晗冰","格式不规范","窗外的黑色箱子不能写在首帧静态；镜头123对应场景123，编号标注错误"],
+    ["2026-12-18","贾同姣","主体描述错误","主体1非年轻应改中年女性；耳钉无法判断为金色；额头点状描述有误"],
+    ["2026-12-18","贾同姣","主体描述遗漏","袖子有系绳泡泡袖建议写出；眉心暗红色圆点应加上"],
+    ["2026-12-18","贾同姣","主体指代遗漏/冗余","黑色遥控器无法定义为主体"],
+    ["2026-12-18","贾同姣","摘要遗漏关键信息","向镜头展示并反转查看并再次展示，要么都不写要么写全"],
+    ["2026-12-18","贾同姣","动作描述错误","片段一主体1并没有亲吻婴儿；主体1并未看向镜头；并未转回正面对镜头说话"],
+    ["2026-12-18","贾同姣","空间方位错误","主体3看向画面右侧前方后转头看画面左侧；向画面右侧转身并非左侧"],
+    ["2026-12-18","贾同姣","动作描述缺失","婴儿手部动作未描写；转向方向可写更详细；主体1手部动作应描写"],
+    ["2026-12-18","贾同姣","景别错误","并非两个人腰部以上中近景，腿部也有显露"],
+    ["2026-12-18","贾同姣","静态信息错误","并非为白色开关是黄色的；沙发木制扶手镂空隔断描述"],
+    ["2026-12-18","钟玉婷","场景详细程度划定有误","场景2建议一起删除远处"],
+    ["2026-12-18","钟玉婷","主体描述错误","挖掘机臂定义成一整台挖掘机不准确；狗种类无法判断直接写狗；沾泥属于状态描述不正确"],
+    ["2026-12-18","钟玉婷","主体描述遗漏","狗头颜色缺失"],
+    ["2026-12-18","钟玉婷","动作描述错误","DOG1没有在铲子里转身蹲下；铲斗不能写顺时针运动"],
+    ["2026-12-18","钟玉婷","空间方位错误","狗侧身面对镜头描述不准确；铲斗向画面左侧运动方向错误"],
+    ["2026-12-18","钟玉婷","运镜错误","1.2-2.45s左摇是错误的"],
+    ["2026-12-18","钟玉婷","静态信息遗漏","镜头2首帧静态缺失细节太笼统；柱子矮墙未提及；出入画遮挡信息未说明"],
+    ["2026-12-18","钟玉婷","时序错误","4.8s时间描述不准确，字幕实际出现已过5秒；出入画时间位置不对"],
+    ["2026-12-18","钟玉婷","景别错误","镜头3景别错误中近景为放大镜特效"],
+    ["2026-12-18","钟玉婷","字幕错漏","13.6s两行字体需要区分"],
+    ["2026-12-18","钟玉婷","错字漏字","斜坡错字；黑色物体像画面左侧错字向"],
+    ["2026-12-18","钟玉婷","表述不通顺无法理解","随着镜头移动和放大框的小时完全看不懂"],
+    ["2026-12-18","郑敏敏","基调错误/明显不契合","剪辑指代不明建议删除；光线描述不准确"],
+    ["2026-12-18","郑敏敏","场景描述错误","室内墙面部分墙面描述不准确，修改为室内部分墙面"],
+    ["2026-12-18","郑敏敏","主体描述错误","中国改东亚；黑色改深棕色；中年改中老年；青年改中年"],
+    ["2026-12-18","郑敏敏","主体描述遗漏","补充右侧长发搭在身前；补充背头发型；补充发型偏向一侧；补充发型朝上微卷"],
+    ["2026-12-18","郑敏敏","静态信息错误","镜片细小反光建议删除；高跟鞋看不出来改黑色鞋子"],
+    ["2026-12-18","郑敏敏","动作描述缺失","主体4右腿搭左腿；主体6双手分开身体前倾；主体6身体回正右手搭左手前"],
+    ["2026-12-18","郑敏敏","静态信息遗漏","补充部分深色边框的窗户"],
+    ["2026-12-18","赵惜菡","场景描述错误","中间的红棕木饰装饰删除中间；场景2应该是详写进行补充"],
+    ["2026-12-18","赵惜菡","静态信息错误","木门存疑"],
+    ["2026-12-18","赵惜菡","主体描述错误","主体2可判定为女性"],
+    ["2026-12-18","赵惜菡","主体描述遗漏","主体4上衣未描写；主体1补充发尾微卷"],
+    ["2026-12-18","赵惜菡","空间方位遗漏","首帧静态缺失；右脸被遮挡未写"],
+    ["2026-12-18","赵惜菡","运镜错误","第3-4s镜头无规律向左偏移运动"],
+    ["2026-12-18","赵惜菡","静态信息遗漏","木质建筑详写镂空形状未写；木质护墙板详写"],
+    ["2026-12-18","赵惜菡","动作描述缺失","主体4头部转向画面右侧未描写；补充主体3侧身后漏出的领带信息"],
+    ["2026-12-18","赵惜菡","错字漏字","画面整体整体呈现冷暗调词语重复，删除一个整体"],
+    ["2026-12-18","赵惜菡","主体描述错误","手套不应写进主体描述；躺卧者并非躺着上身直立；主体2并非仰躺"],
+    ["2026-12-18","赵惜菡","主体描述遗漏","主体2脸颊到下巴明显血迹未描述"],
+    ["2026-12-18","赵惜菡","静态信息遗漏","颈部汗液反光描写缺失；草叶出画信息未描述；右手带手套未描述"],
+    ["2026-12-18","赵惜菡","时序错误","随后镜头晃动向上仰摇，动作顺序描述错误，随后改同时"],
+    ["2026-12-18","赵惜菡","动作描述过度推测","外套袖面褶皱拉紧视频中未见，建议删除"],
+    ["2026-12-18","赵惜菡","静态信息错误","前景掠过两个枯叶非一个；茎秆是从画面近处上方垂落并非嵌在污泥中"],
+    ["2026-12-18","赵惜菡","空间方位遗漏","双手扒开草丛运动方向未描述，建议加上向右"],
+    ["2026-12-18","赵惜菡","动作描述缺失","向前探身并向右偏头动作未描述"],
+    ["2026-12-18","倪晗冰","格式不规范","泼墨图形描述不妥，建议在完整描述中呈现"],
+    ["2026-12-18","倪晗冰","主体描述错误","左胸徽章描述不准确；胸前矩形贴布描述不准确；裤子为短裤"],
+    ["2026-12-18","倪晗冰","主体描述遗漏","胸前图案男子在笑未描述"],
+    ["2026-12-18","倪晗冰","视角错误","不是平视，微俯视"],
+    ["2026-12-18","倪晗冰","静态信息错误","TV字样未展示全面；高光不算明显；看不到大拇指"],
+    ["2026-12-18","倪晗冰","静态信息遗漏","台阶受光未写；出入画信息未写；光斑移动未写"],
+    ["2026-12-18","倪晗冰","运镜错误","镜头先向上摇后向下摇；摇后不止黑人入画棕发也入画"],
+    ["2026-12-18","贾同姣","基调描述过泛","倒计时属于冗余描述建议删除；前半部色彩鲜明有歧义"],
+    ["2026-12-18","贾同姣","主体描述错误","成年建议改中年；鳄鱼牙齿稀疏不是很密"],
+    ["2026-12-18","贾同姣","主体描述遗漏","皮卡车门把手钥匙孔脚踏拖车钩未描述"],
+    ["2026-12-18","贾同姣","摘要遗漏关键信息","建议加上卡车车斗装有两条鳄鱼"],
+    ["2026-12-18","贾同姣","静态信息错误","岩土隧道壁与场景混凝土墙壁不符；无法确定是否为洞口"],
+    ["2026-12-18","贾同姣","空间方位错误","向画面中间纵深收拢建议改画面后方中间；弧形光圈左高右低"],
+    ["2026-12-18","贾同姣","静态信息遗漏","弧形光圈向右侧移动未描述；鳄鱼前肢被照亮未描述；路牌入画未描述"],
+    ["2026-12-18","贾同姣","表述不通顺无法理解","头部大特写露出口腔内部描述不通顺"],
+    ["2026-12-18","贾同姣","时序错误","时间戳错误，出现红色印章图案同时画面没有红章"],
+    ["2026-12-18","贾同姣","运镜错误","镜头并未晃动非手持机位建议删除"],
+    ["2026-12-18","贾同姣","运镜缺失","跟随镜头右移未描述"],
+    ["2026-12-18","左淑琪","基调错误/明显不契合","暖调照明建议修改；红色绿色地面建议修改"],
+    ["2026-12-18","左淑琪","空间方位错误","画面左侧近处描述不妥；架子可说向左侧后方延伸"],
+    ["2026-12-18","左淑琪","静态信息遗漏","黄色隔板黑色物品未描述；黄色边框未描述；红色圆形物品未描述；树丛未描述"],
+    ["2026-12-18","左淑琪","静态信息错误","发动机总成不是放在黄色架子上；浅绿色无法判定为柜子；指示灯不是红色"],
+    ["2026-12-18","左淑琪","主体描述错误","青年描述有误中老年；表盘颜色深色装饰浅色"],
+    ["2026-12-18","左淑琪","主体描述遗漏","深色短袖未描述；寸头未描述；胡子未描述；翻领未描述"],
+    ["2026-12-18","左淑琪","摘要遗漏关键信息","建议调整哪个主体在哪个场景工作写清楚"],
+    ["2026-12-18","左淑琪","运镜错误","视点略高于地面描述有误；圆弧形金属物品描述有误"],
+    ["2026-12-18","郑敏敏","静态信息错误","菜板图案描述不准确；L形花岗岩上方遗漏柜子；水槽台面往墙里凹"],
+    ["2026-12-18","郑敏敏","主体描述遗漏","主体女人缺少族裔信息；头发部分描述可更详细"],
+    ["2026-12-18","郑敏敏","主体描述错误","主体碗反光部分删除；刀部分有粉色色块"],
+    ["2026-12-18","郑敏敏","完整描述里的场景描述重复","案板上的字母描述与场景重叠描述重复冗余；多次出现背景层错误描述"],
+    ["2026-12-18","郑敏敏","动作描述过度推测","主体女向画面右侧倾身看不出来，建议不写"],
+    ["2026-12-18","郑敏敏","动作描述缺失","漏了左手按住刀背描述；漏了主体女没看镜头描述；手部动作描述不完整"],
+    ["2026-12-18","郑敏敏","时序错误","时间戳混乱，1.8-4.5运镜重复写；8.520-16.500时间戳混乱出入画对应不对"],
+    ["2026-12-18","郑敏敏","动作描述错误","4.5s后左手不是手指是手掌压着刀"],
+    ["2026-12-18","郑敏敏","运镜缺失","17.5-21.5镜头后拉信息缺失"],
+    ["2026-12-18","郑敏敏","运镜错误","23-26.2可以写为镜头左移的同时右摇"],
+    ["2026-12-18","郑敏敏","错字漏字","画面画后方多一个画；多了一个画面；画面重复"],
+    ["2026-12-18","郑敏敏","静态信息遗漏","补充石台围绕大树；玻璃倒影描写；太阳伞阴影描写；首帧静态不全"],
+    ["2026-12-18","郑敏敏","静态信息错误","蓝色指示牌不准确；局部搭配红砖不准确；瓦片红棕色灰黑色是屋檐"],
+    ["2026-12-18","郑敏敏","主体描述错误","提包不写；中年男人删除衬衫一词；主体女改青年女性；渐变深色鞋改蓝色"],
+    ["2026-12-18","郑敏敏","主体描述遗漏","白格连帽衫发型细化；行政夹克男子发型细化"],
+    ["2026-12-18","郑敏敏","景别错误","镜头一全景改为中景；镜头五是中全景"],
+    ["2026-12-18","郑敏敏","动作描述缺失","主体一右手动作未描写；主体米色夹克右手拿箱子没写"],
+    ["2026-12-18","郑敏敏","空间方位错误","画面近处植被描述不准确应与右下角区分；竹栅栏在画面中部"],
+    ["2026-12-18","郑敏敏","运镜缺失","镜头一镜头左移没写；没写全景和镜头移动；树对主体遮挡出入画没写"],
+    ["2026-12-18","郑敏敏","空间方位遗漏","缠绕的藤蔓方位没写"],
+    ["2026-12-18","郑敏敏","静态信息遗漏","镜头三四五六首帧静态缺失"],
+    ["2026-12-18","邹后萍","静态信息错误","白色木栅栏为两道；银色旗杆不对；红顶建筑未找到；木质飞机设施未见；教堂存疑"],
+    ["2026-12-18","邹后萍","主体指代错误","开拖拉机的人和拖拉机全程未分开可定为一个主体；定义为人物不合理"],
+    ["2026-12-18","邹后萍","主体描述错误","夹克不准确是帽衫；黑帽有粉色色块"],
+    ["2026-12-18","邹后萍","主体描述遗漏","红蓝拼色帽可细化；棕色外套是短袖；防寒服男孩手套没写；帽子外套细化"],
+    ["2026-12-18","邹后萍","场景详细程度划定有误","摘要中不能写场景"],
+    ["2026-12-18","邹后萍","静态信息错误","不能确定是大麻田/大麻叶"],
+    ["2026-12-18","邹后萍","空间方位遗漏","镜头1首帧静态山脉没写方位词"],
+    ["2026-12-18","邹后萍","动作描述缺失","主体眨眼没写；手部动作没写；头部眼神看向别处没写"],
+    ["2026-12-18","邹后萍","空间方位错误","镜头二不准确，主体一在画面右侧"],
+    ["2026-12-18","邹后萍","静态信息遗漏","植物遮挡没写；教学楼上的字没写；场地太简略；橙衣服被遮挡没说；胖小孩入画没写"],
+    ["2026-12-18","左淑琪","静态信息错误","天空上方黑色电线描述不准确；路沿积水坑描述不准确；耳钉描述错误"],
+    ["2026-12-18","左淑琪","格式不规范","二楼招牌文字不建议详细描述在场景中，直接说有字招牌"],
+    ["2026-12-18","左淑琪","场景描述缺失","场景略写但是缺失很多信息"],
+    ["2026-12-18","左淑琪","主体描述错误","夹克男子头发细节描述错误；黄短袖骑手看不到圆领看不出族裔；棕衣女子无法判断族裔"],
+    ["2026-12-18","左淑琪","主体描述遗漏","脖子的纹身没写；衣服细节不全；纹身位置可细写；吉普车细节缺失；灰衣男子鞋子细节没写清"],
+    ["2026-12-18","左淑琪","摘要遗漏关键信息","摘要缺失主体关键动作；完整描述片段一总结不全"],
+    ["2026-12-18","左淑琪","静态信息遗漏","画面信息缺失；遗漏关键主体出入画信息；0.71秒2.0-5.0秒出入画信息缺失"],
+    ["2026-12-18","左淑琪","动作描述错误","后方人物动作错误"],
+    ["2026-12-18","左淑琪","运镜错误","8.5-12.2运镜方向和时间戳不匹配；镜头2运镜描述不准确"],
+    ["2026-12-18","左淑琪","动作描述缺失","拿饮料的动作描述缺失"],
+    ["2026-12-18","左淑琪","静态信息错误","饮料瓶材质为推测；短暂失焦模糊描述不准确"],
+    ["2026-12-18","邹后萍","场景划分错误","演播室舞台与观众席应定义为1个场景"],
+    ["2026-12-18","邹后萍","场景详细程度划定有误","场景略写情况下不应再用方位词描述物体位置"],
+    ["2026-12-18","邹后萍","完整描述里的场景描述重复","灶台旁深色桌椅与后面桌椅重复，容易产生歧义"],
+    ["2026-12-18","邹后萍","静态信息错误","长桌后方为评委席属于臆测建议删除"],
+    ["2026-12-18","邹后萍","主体描述遗漏","主体1黑色扣子和胸前扣子旁白色物体未描述"],
+    ["2026-12-18","邹后萍","主体描述错误","主体2盘扣深色外套有光泽非棉布；主体3非长脸而是圆脸"],
+    ["2026-12-18","邹后萍","空间方位错误","首帧静态浅米色墙面方位描述不准确；中部长桌说法纵深方位无法判断"],
+    ["2026-12-18","邹后萍","静态信息遗漏","水墨画被画面上缘裁切未写；左臂状态右大腿膝盖露出未写；屏风下红色部分缺失"],
+    ["2026-12-18","邹后萍","动作描述缺失","双手挥动后放置在双腿上未描述"],
+    ["2026-12-18","邹后萍","动作描述过度推测","主体1左手动作属于镜头2内容镜头1无法看出"],
+    ["2026-12-18","邹后萍","景别错误","镜头4首帧静态景别错误建议删除景别描述"],
+    ["2026-12-18","钟玉婷","基调错误/明显不契合","冷白照明描述有误；粗黑轮廓线描述有误"],
+    ["2026-12-18","钟玉婷","空间方位错误","黑框玻璃房与白框窗户位于同一侧；正对落地窗描述不妥；正对黑框玻璃房有误"],
+    ["2026-12-18","钟玉婷","主体描述遗漏","女子胸口的麦克风位于左侧胸口建议描述"],
+    ["2026-12-18","钟玉婷","完整描述里的场景描述重复","提及了汤姆猫后可不重复描述其毛色"],
+    ["2026-12-18","钟玉婷","静态信息遗漏","深色瓷砖未提及；吊顶未提及；出入画信息未描述完整；首帧描述不完全；蓝色墙面未描述"],
+    ["2026-12-18","钟玉婷","动作描述缺失","主体腿部动作未描述；主体动作未描述；猫回头动作未描述；身体微微前倾未描述"],
+    ["2026-12-18","钟玉婷","切镜缺失/错误","约三秒时切镜头未描述"],
+    ["2026-12-18","钟玉婷","视角错误","平视远景描述不妥"],
+    ["2026-12-18","钟玉婷","景别错误","平视远景描述不妥"],
+    ["2026-12-18","钟玉婷","运镜错误","微幅左移无法看出；前推为变焦镜头"],
+    ["2026-12-18","钟玉婷","运镜缺失","镜头三变焦镜头未提及；镜头先右摇未描述"],
+    ["2026-12-18","钟玉婷","静态信息错误","玻璃未出画窗户框出画；首帧无黄色承重柱；窗户外场景不清晰"],
+    ["2026-12-18","钟玉婷","静态信息错误","左手不能说握手机，手机没有露出"],
+    ["2026-12-18","钟玉婷","主体描述错误","三位主体均不能通过画面判断为中国人；创可贴位置描述不准确；右肩破洞描述不准确"],
+    ["2026-12-18","钟玉婷","主体描述遗漏","背后纹身遗漏；深色外套男可以再详细写；露出的衣角在完整描述中体现"],
+    ["2026-12-18","钟玉婷","静态信息错误","木桌位置描述不准确；红棕色门偏主观推断"],
+    ["2026-12-18","钟玉婷","空间方位错误","主体蓝短袖男侧身背对描述更准确"],
+    ["2026-12-18","钟玉婷","静态信息遗漏","镜头3打斗之后镜头移动出入画信息缺失；画面描述缺失"],
+    ["2026-12-18","钟玉婷","主体指代错误","镜头5出现指代主体的问题"],
+    ["2026-12-18","贾同姣","场景划分错误","应该区分居住场景和工作场景，建议添加场景2"],
+    ["2026-12-18","贾同姣","主体描述错误","ID成年描述中年不能写成年；常年劳作删；改为主体"],
+    ["2026-12-18","贾同姣","动作描述错误","片段1没有放竹子的动作删；左手并没有放下"],
+    ["2026-12-18","贾同姣","完整描述里的场景描述重复","焦点落在双手与胸前刺绣冲突保留一个；标志已介绍不必再详细"],
+    ["2026-12-18","贾同姣","字幕错漏","水印建议写持续至片尾"],
+    ["2026-12-18","贾同姣","空间方位错误","走出画面左边缘出画改从画面左侧出画；画面后方有门建议写画面中部"],
+    ["2026-12-18","贾同姣","运镜错误","镜头伴随轻微手持晃动，后面又写带有轻微晃动，保留一个"],
+    ["2026-12-18","贾同姣","静态信息错误","左胸黄色标识与圆形徽标统一下"],
+    ["2026-12-18","贾同姣","错字漏字","左右侧改左右两侧"],
+    ["2026-12-18","关欣宇","基调错误/明显不契合","实拍剧情叙事后加视频"],
+    ["2026-12-18","关欣宇","静态信息错误","浅色房屋没有黄色墙面是暖色灯光造成；庭院内未见枝繁叶茂的大树；画面后方未见大树"],
+    ["2026-12-18","关欣宇","静态信息遗漏","房屋旁粉色的灯未描述；画面信息缺失棍状物描述"],
+    ["2026-12-18","关欣宇","主体描述遗漏","主体1V领毛衣深色扣子未描述；主体2手机后方深色方形区域未描述"],
+    ["2026-12-18","关欣宇","摘要遗漏关键信息","建议加上在夜晚的庭院和步道上"],
+    ["2026-12-18","关欣宇","空间方位遗漏","镜头1首帧静态主体1面部朝向未描述"],
+    ["2026-12-18","关欣宇","运镜错误","镜头运动只有左摇未见左平移"]
+  ];
+  const TYPES = ['内容遗漏','内容错误','描述不完整','标签错误','格式规范','术语不准','其他'];
+  const TYPE_COLOR = {
+    '内容遗漏':'#2557d6','内容错误':'#d0342c','描述不完整':'#e08a1e','标签错误':'#7c4dff',
+    '格式规范':'#0d95a8','术语不准':'#15a05a','其他':'#93a0b5'
+  };
+  const $ = s => document.querySelector(s);  const esc = v => String(v === undefined || v === null ? '' : v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const num = (v,d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+  const dstr = d => d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+  // 本地存储兜底：file:// 打开、隐私模式或浏览器禁用存储时自动退回内存，页面照样能看
+  const memStore = {};
+  const store = {
+    ok: true,
+    get(k){ try{ return localStorage.getItem(k); }catch(e){ this.ok = false; return (k in memStore) ? memStore[k] : null; } },
+    set(k, v){ try{ localStorage.setItem(k, v); }catch(e){ this.ok = false; memStore[k] = v; } },
+    remove(k){ try{ localStorage.removeItem(k); }catch(e){ delete memStore[k]; } }
+  };
+  const APP_VERSION = '2026.12.25.7';
+  const TODAY = dstr(new Date());
+  const daysBack = n => { const d = new Date(); d.setDate(d.getDate() - n); return dstr(d); };
+  const fmt = s => String(s || '').slice(5); // YYYY-MM-DD -> MM-DD
+  const pct = v => v === null || v === undefined ? '—' : v.toFixed(1) + '%';
+
+  function readDB(){
+    try{
+      const raw = store.get(KEY);
+      const d = raw ? JSON.parse(raw) : null;
+      if(!d || typeof d !== 'object') throw 0;
+      // 规范化：旧版本或手工改动过的数据也能安全渲染，避免整页空白
+      const members = (Array.isArray(d.members) ? d.members : [])
+        .filter(m => m && String(m.name || '').trim())
+        .map(m => ({
+          id: m.id || uid(),
+          name: String(m.name).trim(),
+          team: String(m.team || ''),
+          batch: String(m.batch || '').trim(),
+          role: String(m.role || '作业员'),
+          joinDate: m.joinDate || '',
+          active: m.active !== false,
+          createdAt: m.createdAt || Date.now()
+        }));
+      const dailies = (Array.isArray(d.dailies) ? d.dailies : [])
+        .filter(x => x && x.date && x.memberId)
+        .map(x => {
+          const out = num(x.output, 0);
+          const rec = {
+            id: x.id || uid(), date: String(x.date), memberId: x.memberId,
+            output: out, batchTotal: num(x.batchTotal, 0),
+            batchPassed: num(x.batchPassed, 0), rework: num(x.rework, 0),
+            reworkPack: num(x.reworkPack, 0),
+            note: String(x.note || ''), createdAt: x.createdAt || Date.now()
+          };
+          // 质检 / 标注 拆分：没有明细类别的老数据，按人员岗位归类，保证两块加起来等于产量
+          let qc = num(x.qcCount, -1), tg = num(x.tagCount, -1);
+          if(qc < 0 || tg < 0 || (qc + tg === 0 && out > 0)){
+            const mm = members.find(m => m.id === rec.memberId);
+            const role = mm ? String(mm.role || '') : '';
+            qc = /质检/.test(role) ? out : 0;
+            tg = out - qc;
+          }
+          rec.qcCount = qc; rec.tagCount = tg;
+          return rec;
+        });
+      const inspections = (Array.isArray(d.inspections) ? d.inspections : [])
+        .filter(i => i && i.date && i.memberId)
+        .map(i => ({
+          id: i.id || uid(), date: String(i.date), memberId: i.memberId,
+          batch: String(i.batch || ''), item: String(i.item || ''),
+          ok: !!i.ok, type: String(i.type || ''), detail: String(i.detail || ''),
+          note: String(i.note || ''), createdAt: i.createdAt || Date.now()
+        }));
+      return {
+        members,
+        dailies,
+        inspections,
+        cases: Array.isArray(d.cases) ? d.cases : [],
+        trainings: Array.isArray(d.trainings) ? d.trainings : [],
+        dismissed: (d.dismissed && typeof d.dismissed === 'object') ? d.dismissed : {},
+        retired: Array.isArray(d.retired) ? d.retired.filter(n => String(n || '').trim()) : [],
+        cleared: !!d.cleared,
+        seedVer: String(d.seedVer || '')
+      };
+    }catch(e){
+      return { members:[], dailies:[], inspections:[], cases:[], trainings:[], dismissed:{}, retired:[], cleared:false, seedVer:'' };
+    }
+  }
+  let db = readDB();
+
+  /* 任何脚本异常都在页面上明确显示，避免出现纯白屏 */
+  function showFatal(msg){
+    if(document.getElementById('fatalBar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'fatalBar';
+    bar.className = 'fatal-bar';
+    bar.innerHTML = '<span>页面脚本出错：' + esc(msg) + '（数据可能来自旧版本）</span>' +
+      '<button id="fatalClear">清除本地数据并重载</button>' +
+      '<button id="fatalReload">重新加载</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('#fatalReload').onclick = () => location.reload();
+    bar.querySelector('#fatalClear').onclick = () => {
+      store.remove(KEY);
+      location.reload();
+    };
+  }
+  window.addEventListener('error', e => showFatal((e && e.message) || '未知错误'));
+  window.addEventListener('unhandledrejection', e => {
+    const r = e && e.reason;
+    showFatal((r && (r.message || r)) || '未知错误');
+  });
+  let ui = { view:'overview', memberId:null, days:7, errDays:7, errMember:'', errTab:'qc', qcDay:'', qcName:'', qcBoard:'', qcKind:'', qcQ:'', staffQ:'', staffLevel:'', staffBatch:'', staffRole:'', caseType:'', caseQ:'', growthId:null, boardBatch:'', boardRole:'', boardDays:'0', boardFail:false, prodDim:'batch' };
+  function batchLabel(b){
+    if(b === undefined || b === null) return '';
+    const s = String(b).trim();
+    if(!s) return '';
+    return /批$/.test(s) ? s : s + '批';
+  }
+
+  function save(){
+    store.set(KEY, JSON.stringify(db));
+    if(!store.ok) toast('当前环境不能保存数据，仅本次打开有效（请用 Chrome / Edge 打开本文件）');
+  }
+
+  // 产量种子版本：明细口径更新（重标包不计产量）后，老浏览器里的旧数据按新明细重建一次
+  const SEED_VER = 'sync-202612250129';
+  // 按共享表同步人员：以姓名为键复用原 id 与在职状态，新增人员补建
+    function syncMembersNow(){
+      const old = {};
+      db.members.forEach(m => { old[m.name] = m; });
+      db.members = SEED_MEMBERS.map(a => {
+        const p = old[a[0]] || {};
+        return { id: p.id || uid(), name: a[0], team: a[1], role: a[2], batch: a[3],
+          joinDate: p.joinDate || "", active: (p.active === false ? false : true), createdAt: p.createdAt || Date.now() };
+      });
+    }
+    function seedDailiesNow(){
+    const byName = {};
+    db.members.forEach(m => { byName[m.name] = m.id; });
+    const now = Date.now();
+    db.dailies = SEED_DAILIES
+      .filter(a => byName[a[0]] && a[1])
+      .map(a => ({
+        id: uid(), date: String(a[1]), memberId: byName[a[0]], output: num(a[2], 0),
+        reworkPack: num(a[3], 0), qcCount: num(a[4], 0), tagCount: num(a[5], 0),
+        batchTotal: 0, batchPassed: 0, rework: 0, note: '', createdAt: now
+      }));
+  }
+  // 仅当本浏览器从未存过数据时，写入预置名单（用户主动清空过则不重播）
+  function seedIfEmpty(){
+    let raw = null;
+    raw = store.get(KEY);
+    if(!SEED_MEMBERS.length) return false;
+    if(db.cleared) return false;
+    const emptyData = !db.members.length && !db.dailies.length && !db.inspections.length
+      && !db.cases.length && !db.trainings.length;
+    if(raw !== null && !emptyData){
+      // 老数据：明细口径升级后按新种子重建一次产量（抽检/案例/人员等不受影响）
+      if(db.members.length && db.seedVer !== SEED_VER){
+        syncMembersNow();
+        if(SEED_DAILIES.length) seedDailiesNow();
+        db.seedVer = SEED_VER;
+        save();
+        return true;
+      }
+      return false;
+    }
+    db.members = SEED_MEMBERS.map(a => ({
+      id: uid(), name: a[0], team: a[1], role: a[2], batch: a[3],
+      joinDate: '', active: true, createdAt: Date.now()
+    }));
+    if(!db.retired.length) db.retired = SEED_RETIRED.slice();
+    // 首次打开时把内置产量一并落地，保证任何设备都能立刻看到真实曲线
+    if(!db.dailies.length && SEED_DAILIES.length){
+      seedDailiesNow();
+    }
+    db.seedVer = SEED_VER;
+    save();
+    return true;
+  }
+  function toast(msg){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  const members = () => db.members.slice();
+  const mName = id => { const m = db.members.find(x => x.id === id); return m ? m.name : '已删除人员'; };
+  const mOf = id => db.members.find(x => x.id === id) || null;
+
+  /* ================= 统计核心 ================= */
+  function inspIn(from, to, memberId){
+    return db.inspections.filter(i =>
+      i.date >= from && i.date <= to && (!memberId || i.memberId === memberId));
+  }
+  function rateOf(checked, errors){ return checked ? errors / checked * 100 : null; }
+  function levelOf(rate){
+    if(rate === null) return '—';
+    if(rate <= 10) return 'A';
+    if(rate <= 20) return 'B';
+    if(rate <= 30) return 'C';
+    return 'D';
+  }
+  function memberStat(id, days){
+    const from = daysBack(days - 1);
+    const arr = inspIn(from, TODAY, id);
+    const checked = arr.length;
+    const errors = arr.filter(i => !i.ok).length;
+    const daily = db.dailies.filter(d => d.memberId === id && d.date >= from && d.date <= TODAY);
+    const output = daily.reduce((s,d) => s + num(d.output,0), 0);
+    const rework = daily.reduce((s,d) => s + num(d.rework,0), 0);
+    const rate = rateOf(checked, errors);
+    return { checked, errors, rate, output, rework, level: levelOf(rate) };
+  }
+  function overall(days){
+    const from = daysBack(days - 1);
+    const arr = inspIn(from, TODAY);
+    const checked = arr.length, errors = arr.filter(i => !i.ok).length;
+    const daily = db.dailies.filter(d => d.date >= from && d.date <= TODAY);
+    const output = daily.reduce((s,d) => s + num(d.output,0), 0);
+    const bt = daily.reduce((s,d) => s + num(d.batchTotal,0), 0);
+    const bp = daily.reduce((s,d) => s + num(d.batchPassed,0), 0);
+    return { checked, errors, rate: rateOf(checked, errors), output, batchTotal: bt, batchPassed: bp, rework: daily.reduce((s,d)=>s+num(d.rework,0),0) };
+  }
+  function todayStat(){
+    const daily = db.dailies.filter(d => d.date === TODAY);
+    const arr = db.inspections.filter(i => i.date === TODAY);
+    const withOutput = new Set(daily.filter(d => num(d.output,0) > 0).map(d => d.memberId));
+    return {
+      people: withOutput.size,
+      output: daily.reduce((s,d) => s + num(d.output,0), 0),
+      checked: arr.length,
+      errors: arr.filter(i => !i.ok).length,
+      rate: rateOf(arr.length, arr.filter(i => !i.ok).length),
+      batchTotal: daily.reduce((s,d) => s + num(d.batchTotal,0), 0),
+      batchPassed: daily.reduce((s,d) => s + num(d.batchPassed,0), 0),
+      rework: daily.reduce((s,d) => s + num(d.rework,0), 0)
+    };
+  }
+  function dayRates(memberId, days){
+    const out = [];
+    for(let k = days - 1; k >= 0; k--){
+      const d = daysBack(k);
+      const arr = db.inspections.filter(i => i.date === d && i.memberId === memberId);
+      if(!arr.length) continue;
+      const err = arr.filter(i => !i.ok).length;
+      out.push({ date:d, checked:arr.length, errors:err, rate: err / arr.length * 100 });
+    }
+    return out;
+  }
+  function typeCount(list){
+    const map = {};
+    TYPES.forEach(t => map[t] = 0);
+    list.forEach(i => { if(!i.ok){ const t = i.type || '其他'; map[t] = (map[t] || 0) + 1; } });
+    return map;
+  }
+
+  /* ================= 预警引擎 ================= */
+  function computeAlerts(){
+    const list = [];
+    const active = db.members.filter(m => m.active !== false);
+    active.forEach(m => {
+      const series = dayRates(m.id, 10);
+      if(!series.length) return;
+      const last = series[series.length - 1];
+      const prev = series[series.length - 2];
+      const prev2 = series[series.length - 3];
+      const dates = series.map(s => s.date);
+      const lastDate = dates[dates.length - 1];
+      let level = null, title = '', detail = '';
+      if(last.rate >= 45 || (series.length >= 3 && series.slice(-3).every(s => s.rate >= 35))){
+        level = 'red';
+        title = '质量严重下滑';
+        detail = `${last.date} 错误率 ${last.rate.toFixed(0)}%（错误 ${last.errors}/${last.checked}），已达红色预警线`;
+      }else if(prev && prev.rate >= 25 && last.rate >= 25){
+        level = 'orange';
+        title = '连续两次抽检不合格';
+        detail = `${prev.date} 与 ${last.date} 错误率分别为 ${prev.rate.toFixed(0)}%、${last.rate.toFixed(0)}%`;
+      }else if(prev && prev2 && prev2.rate < prev.rate && prev.rate < last.rate && last.rate >= 15){
+        level = 'orange';
+        title = '质量连续下降';
+        detail = `${prev2.date} → ${last.date} 错误率 ${prev2.rate.toFixed(0)}% → ${prev.rate.toFixed(0)}% → ${last.rate.toFixed(0)}%，连续 3 次上升`;
+      }else if(last.rate >= 30){
+        level = 'yellow';
+        title = '单次抽检不合格';
+        detail = `${last.date} 错误率 ${last.rate.toFixed(0)}%（错误 ${last.errors}/${last.checked}），触发黄色预警`;
+      }else{
+        // 同类错误重复出现
+        const from = daysBack(4);
+        const recent = db.inspections.filter(i => i.memberId === m.id && i.date >= from && i.date <= TODAY && !i.ok);
+        const tally = {};
+        recent.forEach(i => { const t = i.type || '其他'; tally[t] = (tally[t] || 0) + 1; });
+        const top = Object.keys(tally).sort((a,b) => tally[b] - tally[a])[0];
+        if(top && tally[top] >= 3){
+          level = 'yellow';
+          title = '同类错误重复出现';
+          detail = `近 5 日内「${top}」出现 ${tally[top]} 次，建议安排专项复核`;
+        }
+      }
+      if(level){
+        list.push({
+          key: `m|${m.id}|${level}|${lastDate}`, level, memberId: m.id, name: m.name,
+          title, detail, date: lastDate, rank: level === 'red' ? 0 : level === 'orange' ? 1 : 2
+        });
+      }
+    });
+    // 项目级：题包通过率
+    const lastDaily = db.dailies.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)))[0];
+    if(lastDaily){
+      const sameDay = db.dailies.filter(d => d.date === lastDaily.date);
+      const bt = sameDay.reduce((s,d) => s + num(d.batchTotal,0), 0);
+      const bp = sameDay.reduce((s,d) => s + num(d.batchPassed,0), 0);
+      if(bt > 0){
+        const r = bp / bt * 100;
+        if(r < 80){
+          list.push({
+            key: `p|pkg|${lastDaily.date}`, level:'project', memberId:null, name:'项目整体',
+            title:'题包通过率低于 80%',
+            detail:`${lastDaily.date} 通过 ${bp} / 总 ${bt}，通过率 ${r.toFixed(0)}%`,
+            date:lastDaily.date, rank: 3
+          });
+        }
+      }
+    }
+    return list.filter(a => !db.dismissed[a.key]).sort((a,b) => a.rank - b.rank || String(b.date).localeCompare(String(a.date)));
+  }
+
+  /* ================= 图表（SVG） ================= */
+  function lineChart(data, opt){
+    opt = opt || {};
+    const W = 680, H = 230, pl = 46, pr = 20, pt = 28, pb = 30;
+    if(!data.length) return '<div class="empty" style="padding:26px 0"><p style="margin:0">暂无趋势数据</p></div>';
+    const vals = data.map(d => d.value);
+    let maxV = Math.max.apply(null, vals);
+    maxV = Math.max(opt.minMax || 20, Math.ceil(maxV / 10) * 10);
+    const iw = W - pl - pr, ih = H - pt - pb;
+    const x = i => pl + (data.length === 1 ? iw / 2 : i * iw / (data.length - 1));
+    const y = v => pt + ih - (v / maxV) * ih;
+    const c = opt.color || '#2557d6';
+    const zone = v => v >= 80 ? '#15a05a' : v >= 60 ? '#d9820b' : '#d0342c';
+    const n = String;
+    let grid = '';
+    for(let g = 0; g <= 4; g++){
+      const gy = pt + ih - g / 4 * ih;
+      grid += `<line x1="${pl}" y1="${gy}" x2="${W - pr}" y2="${gy}" stroke="#eef1f8" stroke-width="1"/>`;
+      grid += `<text x="${pl - 8}" y="${gy + 4}" text-anchor="end" font-size="10" fill="#9aa3b6">${Math.round(maxV * g / 4)}${opt.unit || ''}</text>`;
+    }
+    const pts = data.map((d,i) => `${x(i)},${y(d.value)}`).join(' ');
+    const area = `${pl},${pt + ih} ${pts} ${x(data.length - 1)},${pt + ih}`;
+    let goalLine = '';
+    if(opt.goal){
+      const gy = y(opt.goal);
+      goalLine = `<line x1="${pl}" y1="${gy}" x2="${W - pr}" y2="${gy}" stroke="#15a05a" stroke-width="1.4" stroke-dasharray="7 5" opacity=".9"/>`
+        + `<text x="${W - pr - 2}" y="${gy - 7}" text-anchor="end" font-size="10" font-weight="700" fill="#15a05a">目标 ${opt.goal}${opt.unit || ''}</text>`;
+    }
+    let dots = '', labels = '';
+    const step = Math.max(1, Math.ceil(data.length / 12));
+    const showNum = opt.showValues && data.length <= 14;
+    data.forEach((d,i) => {
+      const cl = opt.zone ? zone(d.value) : c;
+      dots += `<circle cx="${x(i)}" cy="${y(d.value)}" r="${opt.zone ? 4.2 : 3.4}" fill="${opt.zone ? cl : '#fff'}" stroke="${cl}" stroke-width="2"><title>${esc(d.label)} · ${d.value}${opt.unit || ''}</title></circle>`;
+      if(showNum) labels += `<text x="${x(i)}" y="${y(d.value) - 11}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${cl}">${d.value}${opt.unit || ''}</text>`;
+      if(i % step === 0 || i === data.length - 1){
+        labels += `<text x="${x(i)}" y="${H - 9}" text-anchor="middle" font-size="10" fill="#9aa3b6">${esc(d.label)}</text>`;
+      }
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" preserveAspectRatio="xMidYMid meet">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${c}" stop-opacity=".22"/><stop offset="100%" stop-color="${c}" stop-opacity="0"/>
+      </linearGradient></defs>
+      ${grid}${goalLine}
+      <polygon points="${area}" fill="url(#lg)"/>
+      <polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}${labels}
+    </svg>`;
+  }
+
+  function donut(data){
+    const items = data.filter(d => d.value > 0);
+    const total = items.reduce((s,d) => s + d.value, 0);
+    if(!total) return '<div class="empty" style="padding:26px 0"><p style="margin:0">暂无错误数据</p></div>';
+    const R = 62, C = 2 * Math.PI * R;
+    let acc = 0, segs = '';
+    items.forEach(d => {
+      const len = d.value / total * C;
+      segs += `<circle cx="90" cy="90" r="${R}" fill="none" stroke="${d.color}" stroke-width="24"
+        stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc}"
+        transform="rotate(-90 90 90)" stroke-linecap="butt"/>`;
+      acc += len;
+    });
+    return `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <svg viewBox="0 0 180 180" style="width:158px;height:158px;flex:0 0 auto">${segs}
+        <text x="90" y="86" text-anchor="middle" font-size="22" font-weight="700" fill="#1c2330">${total}</text>
+        <text x="90" y="106" text-anchor="middle" font-size="11" fill="#9aa3b6">错误总数</text>
+      </svg>
+      <div style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:7px">
+        ${items.map(d => `<div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+          <i style="width:9px;height:9px;border-radius:3px;background:${d.color};flex:0 0 auto"></i>
+          <span style="color:#69728a;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.label)}</span>
+          <span style="font-variant-numeric:tabular-nums;font-weight:600">${(d.value / total * 100).toFixed(0)}%</span>
+          <span style="color:#9aa3b6;font-variant-numeric:tabular-nums;width:32px;text-align:right">${d.value}</span>
+        </div>`).join('')}
+      </div></div>`;
+  }
+
+  function barsHtml(rows, opt){
+    opt = opt || {};
+    const max = Math.max.apply(null, rows.map(r => r.v).concat([1]));
+    return '<div class="bars">' + rows.map(r => {
+      const w = Math.max(3, Math.round(r.v / max * 100));
+      return `<div class="bar-row">
+        <div class="bar-label" title="${esc(r.k)}">${esc(r.k)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${r.color || opt.color || '#2557d6'}"></div></div>
+        <div class="bar-val">${r.text !== undefined ? r.text : r.v}</div>
+      </div>`;
+    }).join('') + '</div>';
+  }
+
+  /* 批次堆叠柱：labels 为横轴标签，series 为 [{name,color,values}] */
+  const BATCH_COLORS = ['#2557d6','#e08a1e','#15a05a','#7c4dff','#0d95a8','#d0342c','#93a0b5','#c2185b'];
+  function stackedBars(labels, series, opt){
+    opt = opt || {};
+    const H = opt.height || 170;
+    const totals = labels.map((_, i) => series.reduce((a, s) => a + (s.values[i] || 0), 0));
+    const max = Math.max.apply(null, totals.concat([1]));
+    const cols = labels.map((lb, i) => {
+      const total = totals[i];
+      const h = Math.round(total / max * H);
+      const segs = series.filter(s => (s.values[i] || 0) > 0).map(s => {
+        const sh = Math.max(1, Math.round((s.values[i] || 0) / (total || 1) * h));
+        return `<div style="height:${sh}px;background:${s.color}" title="${esc(s.name)} ${s.values[i]}"></div>`;
+      }).join('');
+      // 柱子多了就抽稀横轴日期，避免标签重叠
+      const every = labels.length > 20 ? 5 : labels.length > 10 ? 2 : 1;
+      const showX = (i % every === 0) || i === labels.length - 1;
+      return `<div class="sb-col">
+        <div class="sb-num">${total || ''}</div>
+        <div class="sb-stack" style="height:${H}px" title="${esc(lb)} 合计 ${total} 条">${segs}</div>
+        <div class="sb-x">${showX ? esc(lb) : '&nbsp;'}</div>
+      </div>`;
+    }).join('');
+    const legend = series.map(s => `<span class="sb-lg"><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('');
+    const dense = labels.length > 14 ? ' dense' : '';
+    return `<div class="sb-wrap"><div class="sb-legend">${legend}</div><div class="sb-body${dense}">${cols}</div></div>`;
+  }
+
+  /* ================= 视图：总览 ================= */
+  function viewOverview(){
+    const t = todayStat();
+    const o = overall(ui.days);
+    const alerts = computeAlerts();
+    const alertPeople = new Set(alerts.filter(a => a.memberId).map(a => a.memberId)).size;
+    const winFrom = daysBack(ui.days - 1);
+    const winOutput = db.dailies.filter(x => String(x.date) >= winFrom && String(x.date) <= TODAY)
+      .reduce((a, x) => a + num(x.output, 0), 0);
+    const winRework = db.dailies.filter(x => String(x.date) >= winFrom && String(x.date) <= TODAY)
+      .reduce((a, x) => a + num(x.reworkPack, 0), 0);
+    const todayRework = db.dailies.filter(x => x.date === TODAY)
+      .reduce((a, x) => a + num(x.reworkPack, 0), 0);
+    const kpis = [
+      { k:'今日作业人数', v:t.people, u:'人', f:'今日有产量记录的人员' },
+      { k:'今日产量', v:t.output, u:'条', f:'全员完成条数' + (todayRework ? `，重标 ${todayRework} 条不计` : '') },
+      { k:`近 ${ui.days} 天产量`, v:winOutput, u:'条', f:`日均 ${Math.round(winOutput / ui.days)} 条` + (winRework ? `，重标 ${winRework} 条不计` : '') },
+      { k:'今日抽检', v:t.checked, u:'条', f:`近 ${ui.days} 天共 ${o.checked} 条` },
+      { k:'今日错误率', v: t.rate === null ? '—' : t.rate.toFixed(1), u: t.rate === null ? '' : '%', f:`错误 ${t.errors} / 抽检 ${t.checked}` },
+      { k:'题包通过率', v: t.batchTotal ? Math.round(t.batchPassed / t.batchTotal * 100) : '—', u: t.batchTotal ? '%' : '', f:`通过 ${t.batchPassed} / 总 ${t.batchTotal}` },
+      { k:'返修数量', v:t.rework, u:'条', f:'今日返修总量' },
+      { k:'预警人数', v:alertPeople, u:'人', f:'当前未处理预警', alert: alertPeople > 0 }
+    ];
+
+    const trend = [], prod = [];
+    for(let k = ui.days - 1; k >= 0; k--){
+      const d = daysBack(k);
+      const arr = db.inspections.filter(i => i.date === d);
+      const err = arr.filter(i => !i.ok).length;
+      trend.push({ label: fmt(d), value: arr.length ? err / arr.length * 100 : 0 });
+      const out = db.dailies.filter(x => x.date === d).reduce((s,x) => s + num(x.output,0), 0);
+      prod.push({ k: fmt(d), v: out, text: out });
+    }
+    // 还没录抽检数据时，总览的趋势图改用「每日合格率」（出勤人天口径），避免一张全 0 的空图
+    const hasInsp = db.inspections.length > 0;
+    const passTrend = [];
+    {
+      const earliestP = db.dailies.reduce((a, x) => (!a || String(x.date) < a) ? String(x.date) : a, '');
+      for(let k = ui.days - 1; k >= 0; k--){
+        const dk = daysBack(k);
+        if(earliestP && dk < earliestP) continue;
+        let w = 0, f = 0;
+        db.dailies.filter(x => String(x.date) === dk).forEach(x => {
+          const qc = num(x.qcCount, 0), tg = num(x.tagCount, 0);
+          if(qc > 0 || tg > 0){ w++; if((qc > 0 && qc < QUIZ_MIN) || (tg > 0 && tg < TAG_MIN)) f++; }
+        });
+        if(w) passTrend.push({ label: fmt(dk), value: (w - f) / w * 100 });
+      }
+    }
+    // 尚未录入抽检数据时，「今日错误率」这张卡也换成今日合格率
+    if(!hasInsp){
+      let w = 0, f = 0;
+      db.dailies.filter(x => x.date === TODAY).forEach(x => {
+        const qc = num(x.qcCount, 0), tg = num(x.tagCount, 0);
+        if(qc > 0 || tg > 0){ w++; if((qc > 0 && qc < QUIZ_MIN) || (tg > 0 && tg < TAG_MIN)) f++; }
+      });
+      kpis[4] = { k:'今日合格率', v: w ? ((w - f) / w * 100).toFixed(1) : '—', u: w ? '%' : '',
+        f: w ? '达标 ' + (w - f) + ' / 出勤 ' + w + ' 人天' : '今日还没有出勤记录',
+        alert: w > 0 && f === w };
+    }
+
+    // 每日产量按批次拆分（堆叠柱）
+    const batchOfMember = id => {
+      const m = db.members.find(x => x.id === id);
+      const b = m ? String(m.batch || '').trim() : '';
+      return b || '未设批次';
+    };
+    const dayKeys = [];
+    // 只铺到「最早有产量的那天」，避免 30 天里前段全空、柱子被挤成一条线
+    const earliestDaily = db.dailies.reduce((a, x) => (!a || String(x.date) < a) ? String(x.date) : a, '');
+    for(let k = ui.days - 1; k >= 0; k--){
+      const dk = daysBack(k);
+      if(earliestDaily && dk < earliestDaily) continue;
+      dayKeys.push(dk);
+    }
+    const batchNames = Array.from(new Set(db.dailies.map(x => batchOfMember(x.memberId)))).sort();
+    const roleOf = x => String((mOf(x.memberId) || {}).role || '作业员');
+    const ROLE_COLORS = { '标注':'#2557d6', '质检':'#e08a1e' };
+    const roleColor = r => ROLE_COLORS[r] || '#7f8ea3';
+    const groupKey = x => ui.prodDim === 'role' ? roleOf(x) : batchOfMember(x.memberId);
+    const groupNames = Array.from(new Set(db.dailies.map(groupKey))).sort((a,b) => a.localeCompare(b, 'zh-Hans-CN'));
+    // 质检 / 标注 产量：优先用明细里真实的作业类别，缺字段的老数据按人员岗位归类
+    const qcOf = x => {
+      const v = num(x.qcCount, -1);
+      if(v >= 0 && num(x.tagCount, -1) >= 0) return v;
+      return /质检/.test(roleOf(x)) ? num(x.output, 0) : 0;
+    };
+    const tagOf = x => {
+      const v = num(x.tagCount, -1);
+      if(v >= 0 && num(x.qcCount, -1) >= 0) return v;
+      return num(x.output, 0) - qcOf(x);
+    };
+    const series = (ui.prodDim === 'role' ? ['标注','质检'] : groupNames).map((g, gi) => ({
+      name: ui.prodDim === 'role' ? g : (batchLabel(g) || g),
+      color: ui.prodDim === 'role' ? roleColor(g) : BATCH_COLORS[gi % BATCH_COLORS.length],
+      values: dayKeys.map(dk => db.dailies
+        .filter(x => x.date === dk)
+        .reduce((s,x) => s + (ui.prodDim === 'role'
+          ? (g === '质检' ? qcOf(x) : tagOf(x))
+          : (groupKey(x) === g ? num(x.output,0) : 0)), 0))
+    }));
+    const dayLabels = dayKeys.map(fmt);
+    const dayTotal = dayKeys.map((_, i) => series.reduce((a,s) => a + (s.values[i] || 0), 0));
+    const sumAll = dayTotal.reduce((a,b) => a + b, 0);
+    const activeDays = dayTotal.filter(v => v > 0).length;
+    const dayKeySet = {};
+    dayKeys.forEach(d => { dayKeySet[d] = 1; });
+    const rwSum = db.dailies.filter(x => dayKeySet[String(x.date)]).reduce((s,x) => s + num(x.reworkPack,0), 0);
+
+    // 今日产能榜
+    const todayList = db.dailies.filter(x => x.date === TODAY)
+      .map(x => ({ m: mOf(x.memberId), v: num(x.output,0) }))
+      .filter(x => x.m)
+      .sort((a,b) => b.v - a.v)
+      .slice(0, 10)
+      .map(x => ({ k: x.m.name, v: x.v, text: x.v, color: BATCH_COLORS[Math.max(0, batchNames.indexOf(String(x.m.batch || '').trim() || '未设批次')) % BATCH_COLORS.length] }));
+
+    const rank = db.members
+      .map(m => { const s = memberStat(m.id, ui.days); return { m, s }; })
+      .filter(x => x.s.checked > 0)
+      .sort((a,b) => b.s.rate - a.s.rate)
+      .slice(0, 6)
+      .map(x => ({ k: x.m.name, v: Math.round(x.s.rate), text: x.s.rate.toFixed(0) + '%', color: x.s.rate > 30 ? '#d0342c' : x.s.rate > 20 ? '#e08a1e' : '#2557d6' }));
+
+    const alertHtml = alerts.length ? alerts.slice(0, 5).map(alertRow).join('') :
+      '<div class="empty" style="padding:30px 16px"><div class="ico">✓</div><p style="margin:0">当前没有未处理的预警</p></div>';
+
+    return `
+      <div class="kpis">${kpis.map(c => `<div class="card kpi${c.alert ? ' alert' : ''}">
+        <div class="k">${esc(c.k)}</div>
+        <div class="v">${esc(c.v)}<small>${esc(c.u)}</small></div>
+        <div class="f">${esc(c.f)}</div>
+      </div>`).join('')}</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>${hasInsp ? '整体错误率趋势' : '每日合格率趋势'}<span class="sub">${hasInsp ? '近 ' + ui.days + ' 天 · 抽检口径' : '出勤人天口径 · 近 ' + ui.days + ' 天'}</span></h3>
+            <div class="seg">${[7,14,30].map(n => `<button data-act="range" data-n="${n}" class="${ui.days===n?'on':''}">${n}天</button>`).join('')}</div>
+          </div>
+          <div class="card-b">${hasInsp
+            ? lineChart(trend, { unit:'%', color:'#2557d6', minMax:20, showValues:true })
+            : lineChart(passTrend, { unit:'%', color:'#15a05a', minMax:100, goal:80, zone:true, showValues:true })}</div>
+          ${hasInsp ? '' : `<div class="note" style="padding:0 16px 12px">当天质检 &lt; ${QUIZ_MIN} 条或标注 &lt; ${TAG_MIN} 条记为不合格；合格率 = 达标人天 / 出勤人天。<span class="btn link" data-act="nav" data-view="output">每日明细 →</span></div>`}
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>每日产量<span class="sub">近 ${ui.days} 天 · 按${ui.prodDim === 'role' ? '岗位' : '批次'}</span></h3>
+            <div class="seg">${[['batch','按批次'],['role','按岗位']].map(p =>
+              `<button data-act="prod-dim" data-d="${p[0]}" class="${ui.prodDim === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
+          </div>
+          <div class="card-b">
+            ${series.length ? stackedBars(dayLabels, series) : '<div class="empty" style="padding:22px 0"><p style="margin:0">还没有产量记录</p></div>'}
+            <div class="note" style="margin-top:12px">
+              正式产量合计 <b>${sumAll}</b> 条，覆盖 <b>${activeDays}</b> 个有作业的日期，
+              日均 <b>${activeDays ? Math.round(sumAll / activeDays) : 0}</b> 条/天${rwSum ? `；另有重标包 <b>${rwSum}</b> 条（不计产量）` : ''}。
+              <span class="btn link" data-act="nav" data-view="output" style="margin-left:4px">每人每天明细 →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>今日产能榜<span class="sub">${TODAY} · 每人产量</span></h3>
+          <button class="btn link" data-act="nav" data-view="staff">人员详情 →</button></div>
+        <div class="card-b">${todayList.length ? barsHtml(todayList) : '<div class="empty" style="padding:22px 0"><p style="margin:0">今天还没有产量记录</p></div>'}</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-h"><h3>待处理预警<span class="sub">自动识别</span></h3>
+            <button class="btn link" data-act="nav" data-view="alerts">查看全部 →</button></div>
+          ${alertHtml}
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>错误率排行<span class="sub">近 ${ui.days} 天</span></h3></div>
+          <div class="card-b">${rank.length ? barsHtml(rank) : '<div class="empty" style="padding:20px 0"><p style="margin:0">暂无抽检数据</p></div>'}</div>
+        </div>
+      </div>
+
+      ${db.members.length ? '' : `<div class="card card-b"><div class="note">
+        <b>还没有数据。</b>先在「数据录入与导入」里添加人员、录入每日产量与抽检结果；也可以点击下方按钮载入一套示例数据，先看看各模块的效果。<br>
+        <button class="btn ghost" style="margin-top:10px" data-act="demo">载入示例数据（6 人 × 14 天）</button>
+      </div></div>`}
+    `;
+  }
+
+  function alertRow(a){
+    const tag = { red:'严重', orange:'橙色', yellow:'黄色', project:'项目' }[a.level] || '';
+    return `<div class="alert-item">
+      <div class="alert-lv lvl-${a.level}"></div>
+      <div class="alert-main">
+        <div class="t">${esc(a.name)} · ${esc(a.title)}</div>
+        <div class="d">${esc(a.detail)}</div>
+        <div class="m">${esc(a.date)}${a.memberId ? ' · <span class="btn link" data-act="open-member" data-id="' + esc(a.memberId) + '">查看档案</span>' : ''}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:0 0 auto">
+        <span class="badge tag-${a.level}">${tag}</span>
+        <button class="btn ghost sm" data-act="dismiss" data-key="${esc(a.key)}">标记已处理</button>
+      </div>
+    </div>`;
+  }
+
+  /* ================= 视图：每日产量看板（人 × 日期矩阵） ================= */
+  // 产量合格线：质检 < 4 条不合格，标注 < 3 条不合格（当天该项有作业才算）
+  const QUIZ_MIN = 4;
+  const TAG_MIN = 3;
+  function boardDates(){
+    const all = Array.from(new Set(db.dailies.map(x => String(x.date))))
+      .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= TODAY)
+      .sort();
+    if(!all.length) return [];
+    let from = all[0];
+    if(ui.boardDays > 0){
+      const start = daysBack(ui.boardDays - 1);
+      if(start > from) from = start;
+    }
+    const out = [];
+    const cur = new Date(from + 'T00:00:00');
+    // 只铺到最后一天有数据的日期（不打空白列）
+    const lastDay = all[all.length - 1] < TODAY ? all[all.length - 1] : TODAY;
+    const end = new Date(lastDay + 'T00:00:00');
+    let guard = 0;
+    while(cur <= end && guard++ < 400){
+      out.push(dstr(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+  function boardData(){
+    const dates = boardDates();
+    const index = {};
+    dates.forEach((d, i) => { index[d] = i; });
+    const cells = {};
+    const rwCells = {};
+    const qcCells = {};
+    const tagCells = {};
+    const qcOfX = x => {
+      const v = num(x.qcCount, -1), t = num(x.tagCount, -1);
+      if(v >= 0 && t >= 0) return v;
+      const mm = db.members.find(y => y.id === x.memberId);
+      return /质检/.test(String(mm ? mm.role : '')) ? num(x.output, 0) : 0;
+    };
+    const tagOfX = x => {
+      const v = num(x.qcCount, -1), t = num(x.tagCount, -1);
+      if(v >= 0 && t >= 0) return t;
+      return num(x.output, 0) - qcOfX(x);
+    };
+    db.dailies.forEach(x => {
+      const d = String(x.date);
+      if(!(d in index)) return;
+      const key = x.memberId + '|' + d;
+      cells[key] = (cells[key] || 0) + num(x.output, 0);
+      const rw = num(x.reworkPack, 0);
+      if(rw) rwCells[key] = (rwCells[key] || 0) + rw;
+      const qc = qcOfX(x), tg = tagOfX(x);
+      if(qc) qcCells[key] = (qcCells[key] || 0) + qc;
+      if(tg) tagCells[key] = (tagCells[key] || 0) + tg;
+    });
+    let ms = db.members.slice();
+    if(ui.boardBatch) ms = ms.filter(m => String(m.batch || '').trim() === ui.boardBatch);
+    if(ui.boardRole) ms = ms.filter(m => String(m.role || '').trim() === ui.boardRole);
+    const bkey = m => { const b = String(m.batch || '').trim(); return b || '\uffff'; };
+    let rows = ms.map(m => {
+      const arr = dates.map(d => cells[m.id + '|' + d] || 0);
+      const rwArr = dates.map(d => rwCells[m.id + '|' + d] || 0);
+      const qcArr = dates.map(d => qcCells[m.id + '|' + d] || 0);
+      const tagArr = dates.map(d => tagCells[m.id + '|' + d] || 0);
+      // 合格判定：质检 < QUIZ_MIN 不合格；标注 < TAG_MIN 不合格（当天该项有作业才算）
+      const failArr = dates.map((d, i) => {
+        const qc = qcArr[i], tg = tagArr[i];
+        return (qc > 0 && qc < QUIZ_MIN) || (tg > 0 && tg < TAG_MIN);
+      });
+      const total = arr.reduce((a,b) => a + b, 0);
+      const rw = rwArr.reduce((a,b) => a + b, 0);
+      const worked = arr.filter(v => v > 0).length;
+      return { m, arr, rwArr, qcArr, tagArr, failArr,
+        total, rw, worked, failDays: failArr.filter(Boolean).length };
+    }).sort((a,b) => {
+      const ka = bkey(a.m), kb = bkey(b.m);
+      if(ka !== kb) return ka.localeCompare(kb, 'zh-Hans-CN', { numeric:true });
+      return b.total - a.total || (String(a.m.name) < String(b.m.name) ? -1 : 1);
+    });
+    const allRows = rows.slice();
+    if(ui.boardFail) rows = rows.filter(r => r.failDays > 0);
+    // 每日「出勤人天 / 不合格人天」按筛选范围内的全部人员统计（不受「只看不合格」影响），用于每日合格率
+    const workCols = dates.map((_, i) => allRows.reduce((a, r) => a + ((r.qcArr[i] > 0 || r.tagArr[i] > 0) ? 1 : 0), 0));
+    const failColsAll = dates.map((_, i) => allRows.reduce((a, r) => a + (r.failArr[i] ? 1 : 0), 0));
+    const qcFailCols = dates.map((_, i) => allRows.reduce((a, r) => a + ((r.qcArr[i] > 0 && r.qcArr[i] < QUIZ_MIN) ? 1 : 0), 0));
+    const tagFailCols = dates.map((_, i) => allRows.reduce((a, r) => a + ((r.tagArr[i] > 0 && r.tagArr[i] < TAG_MIN) ? 1 : 0), 0));
+    const colTotals = dates.map((_, i) => rows.reduce((a, r) => a + r.arr[i], 0));
+    const rwColTotals = dates.map((_, i) => rows.reduce((a, r) => a + r.rwArr[i], 0));
+    const failCols = dates.map((_, i) => rows.reduce((a, r) => a + (r.failArr[i] ? 1 : 0), 0));
+    const grand = colTotals.reduce((a,b) => a + b, 0);
+    const rwGrand = rwColTotals.reduce((a,b) => a + b, 0);
+    const failGrand = rows.reduce((a, r) => a + r.failDays, 0);
+    const qcFailGrand = rows.reduce((a, r) => a + r.failArr.filter((f, i) => f && r.qcArr[i] > 0 && r.qcArr[i] < QUIZ_MIN).length, 0);
+    const tagFailGrand = rows.reduce((a, r) => a + r.failArr.filter((f, i) => f && r.tagArr[i] > 0 && r.tagArr[i] < TAG_MIN).length, 0);
+    const workGrand = rows.reduce((a, r) => a + r.worked, 0);
+    // 质检 / 标注 产量（只统计当前筛选范围内的人，含被「只看不合格」隐藏的人）
+    let qcGrand = 0, tagGrand = 0;
+    const idSet = {};
+    ms.forEach(m => { idSet[m.id] = 1; });
+    db.dailies.forEach(x => {
+      if(!idSet[x.memberId]) return;
+      if(!(String(x.date) in index)) return;
+      qcGrand += qcOfX(x);
+      tagGrand += tagOfX(x);
+    });
+    return { dates, rows, colTotals, rwColTotals, failCols, grand, rwGrand,
+      qcGrand, tagGrand, failGrand, qcFailGrand, tagFailGrand, workGrand,
+      workCols, failColsAll, qcFailCols, tagFailCols };
+  }
+  function viewOutput(){
+    if(!db.members.length){
+      return `<div class="empty"><div class="ico">▦</div><p>还没有人员，先在「数据录入与导入」里导入人员与产量。</p>
+        <button class="btn ghost" data-act="add-member">+ 添加人员</button></div>`;
+    }
+    const bd = boardData();
+    const dates = bd.dates, rows = bd.rows, colTotals = bd.colTotals, grand = bd.grand;
+    const rwColTotals = bd.rwColTotals, rwGrand = bd.rwGrand;
+    const qcGrand = bd.qcGrand, tagGrand = bd.tagGrand;
+    const failCols = bd.failCols, failGrand = bd.failGrand;
+    const qcFailGrand = bd.qcFailGrand, tagFailGrand = bd.tagFailGrand, workGrand = bd.workGrand;
+    const workCols = bd.workCols, failColsAll = bd.failColsAll, qcFailCols = bd.qcFailCols, tagFailCols = bd.tagFailCols;
+    const passRate = workGrand ? (workGrand - failGrand) / workGrand * 100 : null;
+    let maxCell = 1;
+    rows.forEach(r => r.arr.forEach(v => { if(v > maxCell) maxCell = v; }));
+    const heat = v => {
+      if(!v) return '';
+      const a = 0.04 + 0.21 * (v / maxCell);
+      return 'background:rgba(37,87,214,' + a.toFixed(3) + ')';
+    };
+    const isWeekend = d => { const w = new Date(d + 'T00:00:00').getDay(); return w === 0 || w === 6; };
+    const batchOptions = Array.from(new Set(db.members.map(x => String(x.batch || '').trim()).filter(Boolean)))
+      .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN', { numeric:true }));
+    const roleOptions = Array.from(new Set(db.members.map(x => String(x.role || '').trim()).filter(Boolean)))
+      .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN'));
+    const workerCount = rows.filter(r => r.total > 0).length;
+    const avgPerPerson = workerCount ? Math.round(grand / workerCount) : 0;
+    const coverDays = colTotals.filter(v => v > 0).length;
+    const rowHtml = r => `<tr>
+        <td class="c-name">
+          <span class="who" data-act="open-member" data-id="${esc(r.m.id)}">${esc(r.m.name)}</span>
+          <span class="sub2">${esc(batchLabel(r.m.batch) || '—')} · ${esc(r.m.role || '作业员')}</span>
+        </td>
+        ${r.arr.map((v, i) => {
+          const rw = r.rwArr[i] || 0;
+          const qc = r.qcArr[i] || 0, tg = r.tagArr[i] || 0;
+          const qcBad = qc > 0 && qc < QUIZ_MIN;
+          const tgBad = tg > 0 && tg < TAG_MIN;
+          const bad = qcBad || tgBad;
+          const parts = [];
+          if(qc) parts.push('质检 ' + qc);
+          if(tg) parts.push('标注 ' + tg);
+          if(rw) parts.push('重标 ' + rw + ' 不计');
+          if(bad) parts.push('不合格：' + [qcBad ? '质检 ' + qc + ' < ' + QUIZ_MIN : '', tgBad ? '标注 ' + tg + ' < ' + TAG_MIN : ''].filter(Boolean).join('、'));
+          const tip = esc(r.m.name) + ' ' + esc(dates[i]) + '：' + v + ' 条' + (parts.length ? '（' + esc(parts.join('，')) + '）' : '');
+          return `<td class="cell${v ? '' : ' zero'}${bad ? ' bad' : ''}" style="${heat(v)}" title="${tip}">${v || '—'}${rw ? '<i class="rwm">+'+rw+'</i>' : ''}${bad ? '<i class="badm">低</i>' : ''}</td>`;
+        }).join('')}
+        <td class="cell sum">${r.total || '—'}</td>
+        <td class="cell rw">${r.rw || '—'}</td>
+        <td class="cell fail">${r.failDays || '—'}</td>
+        <td class="cell avg">${r.worked ? (r.total / r.worked).toFixed(1) : '—'}</td>
+      </tr>`;
+    // 按批次分组：每组一行小标题，组内按合计降序
+    const bodyParts = [];
+    let lastB = null;
+    rows.forEach(r => {
+      const b = String(r.m.batch || '').trim();
+      if(b !== lastB){
+        lastB = b;
+        const grp = rows.filter(x => String(x.m.batch || '').trim() === b);
+        const gTotal = grp.reduce((a, x) => a + x.total, 0);
+        const gRw = grp.reduce((a, x) => a + x.rw, 0);
+        const gFail = grp.reduce((a, x) => a + x.failDays, 0);
+        const gWork = grp.reduce((a, x) => a + x.worked, 0);
+        const gRate = gWork ? (gFail / gWork * 100).toFixed(1) : '0.0';
+        bodyParts.push(`<tr class="grp"><td colspan="${dates.length + 5}">${esc(batchLabel(b) || '未设批次')} · ${grp.length} 人 · 产量合计 ${gTotal} 条${gRw ? ' · 重标 ' + gRw + ' 条不计' : ''}${gFail ? ' · 不合格 ' + gFail + ' 人天（' + gRate + '%）' : ' · 全部合格'}</td></tr>`);
+      }
+      bodyParts.push(rowHtml(r));
+    });
+    const bodyRows = bodyParts.join('');
+    return `
+      <div class="kpis">
+        <div class="card kpi"><div class="k">有产量人数</div><div class="v">${workerCount}<small>人</small></div><div class="f">当前筛选范围内出过活的人</div></div>
+        <div class="card kpi"><div class="k">总产量</div><div class="v">${grand}<small>条</small></div><div class="f">质检 ${qcGrand} · 标注 ${tagGrand}${rwGrand ? ' · 重标 ' + rwGrand + ' 不计' : ''}</div></div>
+        <div class="card kpi"><div class="k">人均产量</div><div class="v">${avgPerPerson}<small>条</small></div><div class="f">按有产量的人平均</div></div>
+        <div class="card kpi"><div class="k">有作业天数</div><div class="v">${coverDays}<small>天</small></div><div class="f">共 ${dates.length} 天在统计范围内</div></div>
+        <div class="card kpi${failGrand ? ' alert' : ''}"><div class="k">不合格人天</div><div class="v">${failGrand}<small>人天</small></div><div class="f">质检 &lt; ${QUIZ_MIN} 或 标注 &lt; ${TAG_MIN} 记一次</div></div>
+        <div class="card kpi${failGrand ? '' : ''}"><div class="k">合格率</div><div class="v" style="color:${passRate === null ? '' : passRate >= 80 ? '#15a05a' : passRate >= 60 ? '#d9820b' : '#d0342c'}">${passRate === null ? '—' : passRate.toFixed(1)}<small>${passRate === null ? '' : '%'}</small></div><div class="f">不合格 ${failGrand} / 出勤 ${workGrand} 人天</div></div>
+        <div class="card kpi"><div class="k">质检不合格</div><div class="v">${qcFailGrand}<small>人天</small></div><div class="f">当天质检产量 &lt; ${QUIZ_MIN} 条</div></div>
+        <div class="card kpi"><div class="k">标注不合格</div><div class="v">${tagFailGrand}<small>人天</small></div><div class="f">当天标注产量 &lt; ${TAG_MIN} 条</div></div>
+      </div>
+      ${(() => {
+        const dr = dates.map((d, i) => {
+          const w = workCols[i], f = failColsAll[i];
+          return { d, i, w, f, qf: qcFailCols[i], tf: tagFailCols[i], ok: w ? (w - f) / w * 100 : null };
+        }).filter(r => r.w > 0);
+        if(!dr.length) return `<div class="card mb16"><div class="empty" style="padding:26px 16px"><p style="margin:0">这个范围内还没有产量记录，无法计算每日合格率</p></div></div>`;
+        const sumW = dr.reduce((a, r) => a + r.w, 0), sumF = dr.reduce((a, r) => a + r.f, 0);
+        const sumQ = dr.reduce((a, r) => a + r.qf, 0), sumT = dr.reduce((a, r) => a + r.tf, 0);
+        const sumRate = sumW ? (sumW - sumF) / sumW * 100 : 0;
+        const rc = v => v >= 80 ? '#15a05a' : v >= 60 ? '#d9820b' : '#d0342c';
+        const trend = dr.map(r => ({ label: fmt(r.d), value: r.ok }));
+        return `<div class="card mb16">
+          <div class="card-h"><h3>每日合格率<span class="sub">出勤人天口径 · 当天出勤的人里有多少人达标</span></h3>
+            <span class="badge ${sumRate >= 80 ? 'lv-A' : sumRate >= 60 ? 'lv-C' : 'lv-D'}">区间 ${sumRate.toFixed(1)}%</span></div>
+          <div class="card-b" style="padding:10px 12px 2px">${lineChart(trend, { unit:'%', color:'#15a05a', minMax:100, goal:80, zone:true, showValues:true })}</div>
+          <div class="rate-sum">
+            <span><i class="dot ok"></i>最好 ${Math.max.apply(null, dr.map(r => r.ok)).toFixed(1)}%</span>
+            <span><i class="dot bad"></i>最差 ${Math.min.apply(null, dr.map(r => r.ok)).toFixed(1)}%</span>
+            <span><i class="dot mid"></i>未达 80% 共 ${dr.filter(r => r.ok < 80).length} 天 / ${dr.length} 天</span>
+            <span><i class="dot line"></i>虚线为目标 80%，点色随区间变化</span>
+          </div>
+          <div class="tscroll" style="max-height:330px"><table>
+            <thead><tr><th>日期</th><th class="num">出勤人天</th><th class="num">不合格</th><th class="num">达标</th><th>合格率</th><th class="num">质检不合格</th><th class="num">标注不合格</th></tr></thead>
+            <tbody>${dr.map(r => `<tr>
+              <td class="nowrap num">${esc(fmt(r.d))}</td>
+              <td class="num">${r.w}</td>
+              <td class="num" style="color:${r.f ? '#d0342c' : '#9aa3b6'}">${r.f || '—'}</td>
+              <td class="num">${r.w - r.f}</td>
+              <td class="nowrap"><span class="prog ${r.ok >= 80 ? '' : r.ok >= 60 ? 'warn' : 'bad'}" style="width:120px;vertical-align:middle"><i style="width:${r.ok.toFixed(1)}%"></i></span>
+                <b style="margin-left:8px;color:${rc(r.ok)}">${r.ok.toFixed(1)}%</b></td>
+              <td class="num">${r.qf || '—'}</td>
+              <td class="num">${r.tf || '—'}</td>
+            </tr>`).join('')}</tbody>
+            <tfoot><tr>
+              <td class="nowrap"><b>合计 ${dr.length} 天</b></td>
+              <td class="num"><b>${sumW}</b></td><td class="num"><b>${sumF}</b></td><td class="num"><b>${sumW - sumF}</b></td>
+              <td class="nowrap"><b style="color:${rc(sumRate)}">${sumRate.toFixed(1)}%</b></td>
+              <td class="num"><b>${sumQ}</b></td><td class="num"><b>${sumT}</b></td>
+            </tr></tfoot>
+          </table></div>
+          <div class="note" style="padding:11px 16px">合格率 = 达标人天 / 出勤人天。当天质检 &lt; ${QUIZ_MIN} 条或标注 &lt; ${TAG_MIN} 条记一次不合格；当天该项没干活不算出勤。</div>
+        </div>`;
+      })()}
+      <div class="card">
+        <div class="filters">
+          <select data-act="board-batch">
+            <option value="">全部批次</option>
+            ${batchOptions.map(b => `<option value="${esc(b)}" ${ui.boardBatch === b ? 'selected' : ''}>${esc(batchLabel(b))}</option>`).join('')}
+          </select>
+          <select data-act="board-role">
+            <option value="">全部岗位</option>
+            ${roleOptions.map(r => `<option value="${esc(r)}" ${ui.boardRole === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}
+          </select>
+          <div class="seg">${[[0,'全部'],[7,'7天'],[14,'14天'],[30,'30天']].map(p =>
+            `<button data-act="board-days" data-n="${p[0]}" class="${ui.boardDays === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
+          <button class="btn ${ui.boardFail ? 'primary' : 'ghost'} sm" data-act="board-fail">${ui.boardFail ? '只看不合格 ✓' : '只看不合格'}</button>
+          <div style="flex:1 1 40px"></div>
+          <button class="btn ghost sm" data-act="board-export">导出 CSV</button>
+        </div>
+        <div class="mx-wrap">
+          ${dates.length ? `<table class="mx">
+            <thead><tr>
+              <th class="c-name">姓名 / 批次</th>
+              ${dates.map(d => `<th class="${isWeekend(d) ? 'wk' : ''}">${esc(fmt(d))}</th>`).join('')}
+              <th style="border-left:1px solid #e6ebf4">合计</th><th>重标</th><th>不合格</th><th>日均</th>
+            </tr></thead>
+            <tbody>${bodyRows}</tbody>
+            <tfoot><tr>
+              <td class="c-name">每日合计</td>
+              ${colTotals.map((v, i) => `<td class="cell${failCols[i] ? ' bad' : ''}" title="${esc(dates[i])}：产量 ${v} 条${rwColTotals[i] ? '，重标 ' + rwColTotals[i] + ' 条' : ''}${failCols[i] ? '，不合格 ' + failCols[i] + ' 人' : ''}">${v || '—'}${failCols[i] ? '<i class="badm">' + failCols[i] + '不合格</i>' : ''}</td>`).join('')}
+              <td class="cell">${grand}</td><td class="cell">${rwGrand || '—'}</td><td class="cell fail">${failGrand || '—'}</td><td class="cell">—</td>
+            </tr></tfoot>
+          </table>` : '<div class="empty" style="padding:30px 16px"><p style="margin:0">这个范围内还没有产量记录</p></div>'}
+        </div>
+        <div class="note" style="padding:11px 16px">
+          颜色越深当天产量越高；周末日期标红。格子里 <b>+n</b> 是重标包，<b>只记录、不算产量</b>。
+          <b style="color:#c0392b">红字带「低」</b>的格子当天产量不达标：<b>质检 &lt; ${QUIZ_MIN} 条</b> 或 <b>标注 &lt; ${TAG_MIN} 条</b>（当天该项没干活不判）。
+          行末「不合格」是个人累计不合格人天数。点姓名可进个人成长档案。
+        </div>
+      </div>`;
+  }
+
+  /* ================= 视图：人员监控 ================= */
+  function staffRows(){
+    let rows = db.members.map(m => ({ m, s: memberStat(m.id, ui.days) }));
+    if(ui.staffQ){
+      const q = ui.staffQ.toLowerCase();
+      rows = rows.filter(r => (r.m.name || '').toLowerCase().includes(q)
+        || (r.m.team || '').toLowerCase().includes(q)
+        || (r.m.role || '').toLowerCase().includes(q)
+        || String(r.m.batch || '').trim().includes(q));
+    }
+    if(ui.staffLevel) rows = rows.filter(r => r.s.level === ui.staffLevel);
+    if(ui.staffBatch) rows = rows.filter(r => String(r.m.batch || '').trim() === ui.staffBatch);
+    if(ui.staffRole) rows = rows.filter(r => String(r.m.role || '').trim() === ui.staffRole);
+    rows.sort((a,b) => {
+      const ra = a.s.rate === null ? -1 : a.s.rate;
+      const rb = b.s.rate === null ? -1 : b.s.rate;
+      return rb - ra;
+    });
+    return rows;
+  }
+  function staffTableHtml(){
+    const rows = staffRows();
+    if(!db.members.length){
+      return `<div class="empty"><div class="ico">☷</div><p>还没有人员，先在「数据录入与导入」里添加或批量导入人员名单。</p>
+        <button class="btn ghost" data-act="add-member">+ 添加人员</button></div>`;
+    }
+    if(!rows.length) return '<div class="empty"><p>没有符合筛选条件的人员</p></div>';
+    return `<div class="tscroll"><table>
+      <thead><tr>
+        <th>姓名</th><th>小组 / 批次</th><th class="num">作业量</th><th class="num">抽检量</th><th class="num">错误量</th>
+        <th>错误率</th><th class="num">返修</th><th>质量等级</th><th>操作</th>
+      </tr></thead><tbody>
+      ${rows.map(({m,s}) => `<tr>
+        <td class="nowrap"><span class="name-cell" data-act="open-member" data-id="${esc(m.id)}">${esc(m.name)}</span>
+          ${m.active === false ? '<span class="pill" style="margin-left:6px">已离职</span>' : ''}</td>
+        <td class="nowrap">${esc(m.team || '—')}${batchLabel(m.batch) ? '<div class="muted">' + esc(batchLabel(m.batch)) + '</div>' : ''}</td>
+        <td class="num">${s.output}</td>
+        <td class="num">${s.checked}</td>
+        <td class="num">${s.errors}</td>
+        <td class="num"><span class="prog ${s.rate > 30 ? 'bad' : s.rate > 20 ? 'warn' : ''}"><i style="width:${Math.min(100, s.rate || 0)}%"></i></span>
+          <span style="margin-left:7px">${s.rate === null ? '—' : s.rate.toFixed(1) + '%'}</span></td>
+        <td class="num">${s.rework}</td>
+        <td><span class="badge ${s.level === '—' ? 'lv-none' : 'lv-' + s.level}">${s.level}</span></td>
+        <td class="nowrap">
+          <button class="btn link" data-act="open-member" data-id="${esc(m.id)}">档案</button>
+          <button class="btn link" data-act="edit-member" data-id="${esc(m.id)}">编辑</button>
+        </td>
+      </tr>`).join('')}
+      </tbody></table></div>`;
+  }
+  function viewStaff(){
+    return `
+      <div class="kpis">
+        <div class="card kpi"><div class="k">在册人员</div><div class="v">${db.members.filter(m => m.active !== false).length}<small>人</small></div><div class="f">不含已离职</div></div>
+        <div class="card kpi"><div class="k">A 级人数</div><div class="v">${db.members.filter(m => memberStat(m.id, ui.days).level === 'A').length}<small>人</small></div><div class="f">错误率 ≤ 10%</div></div>
+        <div class="card kpi"><div class="k">D 级人数</div><div class="v">${db.members.filter(m => memberStat(m.id, ui.days).level === 'D').length}<small>人</small></div><div class="f">错误率 &gt; 30%</div></div>
+        <div class="card kpi"><div class="k">统计窗口</div><div class="v" style="font-size:18px">近 ${ui.days} 天</div><div class="f">可在筛选栏切换</div></div>
+      </div>
+      <div class="card">
+        <div class="filters">
+          <div class="sp"><input type="text" id="staffQ" placeholder="搜索姓名、小组或批次" value="${esc(ui.staffQ)}"></div>
+          <select data-act="staff-level">
+            <option value="">全部等级</option>
+            ${['A','B','C','D','—'].map(l => `<option value="${l}" ${ui.staffLevel === l ? 'selected' : ''}>${l === '—' ? '无数据' : l + ' 级'}</option>`).join('')}
+          </select>
+          <select data-act="staff-batch">
+            <option value="">全部批次</option>
+            ${Array.from(new Set(db.members.map(x => String(x.batch || '').trim()).filter(Boolean)))
+              .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN', {numeric:true}))
+              .map(b => `<option value="${esc(b)}" ${ui.staffBatch === b ? 'selected' : ''}>${esc(batchLabel(b))}</option>`).join('')}
+          </select>
+          <select data-act="staff-role">
+            <option value="">全部岗位</option>
+            ${Array.from(new Set(db.members.map(x => String(x.role || '').trim()).filter(Boolean)))
+              .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN'))
+              .map(r => `<option value="${esc(r)}" ${ui.staffRole === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}
+          </select>
+          <div class="seg">${[7,14,30].map(n => `<button data-act="range" data-n="${n}" class="${ui.days===n?'on':''}">${n}天</button>`).join('')}</div>
+          <button class="btn ghost sm" data-act="add-member">+ 添加人员</button>
+        </div>
+        <div id="staffTable">${staffTableHtml()}</div>
+      </div>`;
+  }
+
+  /* ================= 视图：人员档案 / 成长档案 ================= */
+  function viewGrowth(){
+    if(!db.members.length){
+      return `<div class="empty"><div class="ico">↗</div><p>还没有人员数据</p><button class="btn ghost" data-act="add-member">+ 添加人员</button></div>`;
+    }
+    const id = ui.growthId || (db.members[0] && db.members[0].id);
+    const m = mOf(id);
+    if(!m) return '<div class="empty"><p>人员不存在</p></div>';
+    const s = memberStat(m.id, 30);
+    const series = dayRates(m.id, 30);
+    const insp = db.inspections.filter(i => i.memberId === m.id).sort((a,b) => String(b.date).localeCompare(String(a.date)));
+    const tc = typeCount(insp.slice(0, 200));
+    const trn = db.trainings.filter(t => t.memberId === m.id).sort((a,b) => String(b.date).localeCompare(String(a.date)));
+    const trend = series.map(x => ({ label: fmt(x.date), value: x.rate }));
+    const typeRows = TYPES.filter(t => tc[t] > 0).sort((a,b) => tc[b] - tc[a])
+      .map(t => ({ k:t, v:tc[t], color:TYPE_COLOR[t], text:tc[t] + ' 次' }));
+
+    return `
+      <div class="card mb16">
+        <div class="profile">
+          <div class="avatar">${esc((m.name || '?').slice(0,1))}</div>
+          <div>
+            <div class="pn">${esc(m.name)} ${m.active === false ? '<span class="pill">已离职</span>' : ''}</div>
+            <div class="pm">${esc(m.team || '未分组')}${batchLabel(m.batch) ? ' · ' + esc(batchLabel(m.batch)) : ''} · ${esc(m.role || '作业员')} · 入职 ${esc(m.joinDate || '—')}</div>
+          </div>
+          <div class="profile-stats">
+            <div><div class="k">近 30 天作业量</div><div class="v">${s.output}</div></div>
+            <div><div class="k">抽检量</div><div class="v">${s.checked}</div></div>
+            <div><div class="k">错误率</div><div class="v" style="color:${s.rate > 30 ? '#d0342c' : s.rate > 20 ? '#d9820b' : '#15a05a'}">${s.rate === null ? '—' : s.rate.toFixed(1) + '%'}</div></div>
+            <div><div class="k">质量等级</div><div class="v"><span class="badge ${s.level === '—' ? 'lv-none' : 'lv-' + s.level}">${s.level}</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>错误率变化<span class="sub">近 30 天，按有抽检的日期</span></h3></div>
+          <div class="card-b">${lineChart(trend, { unit:'%', color:'#d0342c', minMax:40 })}</div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>高频错误类型<span class="sub">历史累计</span></h3></div>
+          <div class="card-b">${typeRows.length ? barsHtml(typeRows) : '<div class="empty" style="padding:20px 0"><p style="margin:0">暂无错误记录</p></div>'}</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>培训与整改记录</h3>
+            <button class="btn ghost sm" data-act="add-training" data-id="${esc(m.id)}">+ 记录一次</button></div>
+          ${trn.length ? `<div>${trn.map(t => `<div class="alert-item">
+            <div class="alert-lv" style="background:#7c4dff"></div>
+            <div class="alert-main"><div class="t">${esc(t.topic || '培训')}</div>
+              <div class="d">${esc(t.note || '')}</div><div class="m">${esc(t.date)}</div></div>
+            <button class="btn link" data-act="del-training" data-id="${esc(t.id)}">删除</button>
+          </div>`).join('')}</div>` : '<div class="empty" style="padding:24px 16px"><p style="margin:0">还没有培训或整改记录</p></div>'}
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>最近抽检明细<span class="sub">最新 12 条</span></h3></div>
+          ${insp.length ? `<div class="tscroll"><table><thead><tr><th>日期</th><th>题包</th><th>题目</th><th>结果</th><th>错误类型</th></tr></thead><tbody>
+            ${insp.slice(0,12).map(i => `<tr>
+              <td class="nowrap num">${esc(fmt(i.date))}</td>
+              <td class="nowrap">${esc(i.batch || '—')}</td>
+              <td>${esc(i.item || '—')}</td>
+              <td class="nowrap">${i.ok ? '<span class="badge lv-A">合格</span>' : '<span class="badge lv-D">不合格</span>'}</td>
+              <td class="nowrap">${esc(i.type || '—')}</td>
+            </tr>`).join('')}
+          </tbody></table></div>` : '<div class="empty" style="padding:24px 16px"><p style="margin:0">暂无抽检记录</p></div>'}
+        </div>
+      </div>
+      <div class="note">判断一个人是「偶发出错」还是「能力问题」：看错误率是否连续上升、同一错误类型是否反复出现、以及培训后是否下降。</div>
+    `;
+  }
+
+  /* ================= 视图：质量板块（错因台账 + 抽检错误） ================= */
+  const QBOARD_COLOR = {
+    '主体':'#2557d6','静态信息':'#e08a1e','镜头':'#15a05a','动作':'#7c4dff','空间方位':'#0d95a8',
+    '场景':'#d0342c','表达规范':'#c2185b','基调':'#5b7cfa','摘要':'#93a0b5','时序':'#8d6e63',
+    '特效/转场':'#00897b','声音':'#ef6c00','其他':'#9e9e9e'
+  };
+  const QKIND_COLOR = {
+    '错误':'#d0342c','遗漏':'#e08a1e','表达':'#0d95a8','冗余':'#7c4dff','推测':'#c2185b',
+    '格式':'#15a05a','过泛':'#8d6e63','不精确':'#607d8b','错误/遗漏':'#a13d3d','未匹配':'#9e9e9e'
+  };
+  const qcMeta = c => (QC_CAT_MAP && QC_CAT_MAP[c]) || ['其他', '', '未匹配'];
+  const qcBoardOf = c => qcMeta(c)[0];
+  const qcKindOf = c => qcMeta(c)[2];
+  const qcPrOf = c => qcMeta(c)[1];
+  const qcColor = c => QBOARD_COLOR[qcBoardOf(c)] || '#9e9e9e';
+
+  function qcFiltered(){
+    const q = String(ui.qcQ || '').trim().toLowerCase();
+    return QC_ROWS.filter(r =>
+      (!ui.qcDay || r[0] === ui.qcDay) &&
+      (!ui.qcName || r[1] === ui.qcName) &&
+      (!ui.qcBoard || qcBoardOf(r[2]) === ui.qcBoard) &&
+      (!ui.qcKind || qcKindOf(r[2]) === ui.qcKind) &&
+      (!q || (r[2] + ' ' + r[3] + ' ' + r[1]).toLowerCase().indexOf(q) !== -1));
+  }
+  function qcStats(rows){
+    const total = rows.length;
+    const boards = {}, kinds = {}, cats = {}, names = {}, days = {}, boardByDay = {}, boardByName = {};
+    rows.forEach(r => {
+      const b = qcBoardOf(r[2]), k = qcKindOf(r[2]);
+      boards[b] = (boards[b] || 0) + 1;
+      kinds[k] = (kinds[k] || 0) + 1;
+      cats[r[2]] = (cats[r[2]] || 0) + 1;
+      names[r[1]] = (names[r[1]] || 0) + 1;
+      days[r[0]] = (days[r[0]] || 0) + 1;
+      (boardByDay[r[0]] = boardByDay[r[0]] || {})[b] = ((boardByDay[r[0]] || {})[b] || 0) + 1;
+      (boardByName[r[1]] = boardByName[r[1]] || {})[b] = ((boardByName[r[1]] || {})[b] || 0) + 1;
+    });
+    const boardList = Object.entries(boards).sort((a,b) => b[1] - a[1]);
+    const kindList = Object.entries(kinds).sort((a,b) => b[1] - a[1]);
+    const catList = Object.entries(cats).sort((a,b) => b[1] - a[1]);
+    const nameList = Object.entries(names).sort((a,b) => b[1] - a[1]);
+    const dayList = Object.entries(days).sort((a,b) => a[0].localeCompare(b[0]));
+    const boardCountOf = {};
+    const boardPeople = {};
+    rows.forEach(r => {
+      const b = qcBoardOf(r[2]);
+      (boardPeople[b] = boardPeople[b] || {})[r[1]] = 1;
+    });
+    catList.forEach(([c]) => { const b = qcBoardOf(c); (boardCountOf[b] = boardCountOf[b] || {})[c] = 1; });
+    return { total, boards, kinds, cats, names, days, boardList, kindList, catList, nameList, dayList,
+      boardByDay, boardByName, boardCountOf, boardPeople };
+  }
+
+  function viewQcLedger(s){
+    const tabBar = `<div class="card mb16">
+        <div class="filters">
+          <div class="seg">${[['qc','错因台账（12.17–12.21）'],['insp','抽检错误（原有）']].map(p =>
+            `<button data-act="err-tab" data-t="${p[0]}" class="${(ui.errTab || 'qc') === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
+          <span class="muted" style="margin-left:auto">数据源：12.17-12.21 质检标注对照表 · 已剔除淘汰人员</span>
+        </div></div>`;
+
+    if(!s.total){
+      return tabBar + `<div class="card"><div class="empty"><div class="ico">◔</div><p>当前筛选下没有错因记录</p>
+        <button class="btn ghost" data-act="qc-reset">清空筛选</button></div></div>`;
+    }
+
+    const boards = s.boardList.map(([b, v]) => ({ label:b, value:v, color:QBOARD_COLOR[b] || '#9e9e9e' }));
+    const kinds = s.kindList.map(([k, v]) => ({ label:k, value:v, color:QKIND_COLOR[k] || '#9e9e9e' }));
+    const cats = s.catList.slice(0, 12).map(([c, v]) => ({
+      k: c, v: v, color: qcColor(c), text: v + ' · ' + (v / s.total * 100).toFixed(1) + '%'
+    }));
+
+    // 按人堆叠（板块 × 人）
+    const topNames = s.nameList.slice(0, 12).map(x => x[0]);
+    const boardsUsed = s.boardList.map(x => x[0]);
+    const nameSeries = boardsUsed.map(b => ({
+      name: b, color: QBOARD_COLOR[b] || '#9e9e9e',
+      values: topNames.map(n => (s.boardByName[n] || {})[b] || 0)
+    }));
+    // 按天堆叠（板块 × 日期）
+    const dayLabels = s.dayList.map(x => fmt(x[0]));
+    const daySeries = boardsUsed.map(b => ({
+      name: b, color: QBOARD_COLOR[b] || '#9e9e9e',
+      values: s.dayList.map(x => (s.boardByDay[x[0]] || {})[b] || 0)
+    }));
+
+    const boardRows = s.boardList.map(([b, v]) => {
+      const catsOfBoard = Object.keys(s.boardCountOf[b] || {});
+      const top3 = catsOfBoard.map(c => [c, s.cats[c]]).sort((x, y) => y[1] - x[1]).slice(0, 3);
+      const ppl = Object.keys(s.boardPeople[b] || {}).length;
+      return `<tr>
+        <td class="nowrap"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${QBOARD_COLOR[b] || '#9e9e9e'};margin-right:7px"></i><b>${esc(b)}</b></td>
+        <td class="num"><b>${v}</b></td>
+        <td style="min-width:120px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="prog" style="flex:1"><i style="width:${(v / s.total * 100).toFixed(1)}%;background:${QBOARD_COLOR[b] || '#9e9e9e'}"></i></span>
+            <span class="num" style="white-space:nowrap">${(v / s.total * 100).toFixed(1)}%</span>
+          </div>
+        </td>
+        <td class="num">${catsOfBoard.length}</td>
+        <td class="num">${ppl}</td>
+        <td class="muted" style="font-size:12px">${esc(top3.map(x => x[0] + ' ×' + x[1]).join('、'))}</td>
+      </tr>`;
+    }).join('');
+
+    const dayRows = s.dayList.map(([d, v]) => {
+      const parts = Object.entries(s.boardByDay[d] || {}).sort((a,b) => b[1] - a[1]);
+      return `<tr><td class="nowrap">${esc(d)}</td><td class="num"><b>${v}</b></td><td class="muted" style="font-size:12px">${esc(parts.map(p => p[0] + ' ' + p[1]).join(' / '))}</td></tr>`;
+    }).join('');
+
+    const top = s.boardList[0];
+    const kpis = [
+      { k:'错因条目', v:s.total, u:'条', f:'当前筛选范围内' },
+      { k:'涉及人员', v:s.nameList.length, u:'人', f:'在册人员中有错因的人' },
+      { k:'覆盖日期', v:s.dayList.length, u:'天', f:s.dayList.map(x => fmt(x[0])).join('、') },
+      { k:'错误类别', v:s.catList.length, u:'类', f:'归入 ' + s.boardList.length + ' 个板块' },
+      { k:'最高频板块', v:top[0], u:'', f:top[1] + ' 条 · ' + (top[1] / s.total * 100).toFixed(1) + '%', small:true }
+    ];
+
+    return tabBar + `
+      <div class="kpis">${kpis.map(c => `<div class="card kpi">
+        <div class="k">${esc(c.k)}</div>
+        <div class="v" style="${c.small ? 'font-size:22px' : ''}">${esc(c.v)}<small>${esc(c.u)}</small></div>
+        <div class="f">${esc(c.f)}</div>
+      </div>`).join('')}</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>按板块占比<span class="sub">内容维度 · ${s.boardList.length} 个板块</span></h3></div>
+          <div class="card-b">${donut(boards)}</div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>按错误性质占比<span class="sub">错误 / 遗漏 / 推测 / 冗余…</span></h3></div>
+          <div class="card-b">${donut(kinds)}</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>高频错误类别 Top 12<span class="sub">占比 = 该类别条目 / 全部错因</span></h3></div>
+          <div class="card-b">${barsHtml(cats)}</div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>谁错在哪<span class="sub">按人 × 板块堆叠</span></h3></div>
+          <div class="card-b">${topNames.length ? stackedBars(topNames, nameSeries, { height:180 }) : '<div class="empty" style="padding:20px 0"><p style="margin:0">暂无数据</p></div>'}</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>按日期分布<span class="sub">每天错因条目与板块构成</span></h3></div>
+          <div class="card-b">${dayLabels.length ? stackedBars(dayLabels, daySeries, { height:170 }) : ''}</div>
+          <div class="note" style="padding:0 16px 12px">${esc(s.dayList.map(([d, v]) => fmt(d) + ' ' + v + ' 条').join(' · '))}。12-19、12-20 无抽检记录。</div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>板块明细<span class="sub">条目 / 占比 / 涉及人数</span></h3></div>
+          <div class="tscroll"><table>
+            <thead><tr><th>板块</th><th class="num">条目</th><th>占比</th><th class="num">类别数</th><th class="num">涉及人数</th><th>主要类别</th></tr></thead>
+            <tbody>${boardRows}</tbody></table></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>错因明细<span class="sub" id="qcCount">共 ${s.total} 条</span></h3></div>
+        <div class="filters" style="padding:0 16px 12px">
+          <select data-act="qc-day"><option value="">全部日期</option>
+            ${Array.from(new Set(QC_ROWS.map(r => r[0]))).sort().map(d => `<option value="${esc(d)}" ${ui.qcDay === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
+          <select data-act="qc-name"><option value="">全部人员</option>
+            ${Object.entries(QC_ROWS.reduce((a, r) => { a[r[1]] = 1; return a; }, {})).map(x => x[0]).sort((a,b) => a.localeCompare(b, 'zh-Hans-CN')).map(n => `<option value="${esc(n)}" ${ui.qcName === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+          <select data-act="qc-board"><option value="">全部板块</option>
+            ${QC_BOARD_ORDER.filter(b => QC_ROWS.some(r => qcBoardOf(r[2]) === b)).map(b => `<option value="${esc(b)}" ${ui.qcBoard === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>
+          <select data-act="qc-kind"><option value="">全部性质</option>
+            ${Array.from(new Set(QC_ROWS.map(r => qcKindOf(r[2])))).map(k => `<option value="${esc(k)}" ${ui.qcKind === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
+          <div class="sp"><input type="text" id="qcQ" placeholder="搜索类别或错误原文" value="${esc(ui.qcQ)}"></div>
+          <button class="btn ghost sm" data-act="qc-reset">重置</button>
+        </div>
+        <div id="qcList">${qcListHtml(s)}</div>
+      </div>
+
+      <div class="note">
+        <b>怎么看：</b>先看板块占比定位「哪类内容最容易错」（主体、静态信息、镜头是前三）；再看性质占比判断是「写错」还是「漏写」——
+        错误类要靠对照规范纠偏，遗漏类要靠检查清单兜住。按人堆叠图能看出每个人的短板板块，
+        优先做一对一辅导而不是全员培训。占比按「该类别条目数 / 当前筛选下的错因总条目数」计算。
+      </div>`;
+  }
+
+  function qcListHtml(s){
+    s = s || qcStats(qcFiltered());
+    if(!s.total) return '<div class="empty" style="padding:26px 16px"><p style="margin:0">没有符合筛选条件的错因</p></div>';
+    const rows = qcFiltered();
+    const prColor = p => p === 'P0' ? '#d0342c' : p === 'P1' ? '#e08a1e' : '#93a0b5';
+    return `<div class="tscroll" style="max-height:460px"><table>
+      <thead><tr><th>日期</th><th>姓名</th><th>板块</th><th>错误类别</th><th class="num">优先级</th><th>错误原文片段</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td class="nowrap num">${esc(fmt(r[0]))}</td>
+        <td class="nowrap"><b>${esc(r[1])}</b></td>
+        <td class="nowrap"><i style="display:inline-block;width:8px;height:8px;border-radius:3px;background:${qcColor(r[2])};margin-right:6px"></i>${esc(qcBoardOf(r[2]))}</td>
+        <td class="nowrap">${esc(r[2])}</td>
+        <td class="num nowrap" style="color:${prColor(qcPrOf(r[2]))};font-weight:600">${esc(qcPrOf(r[2]) || '—')}</td>
+        <td style="font-size:12.5px;color:#5a6475">${esc(r[3])}</td>
+      </tr>`).join('')}</tbody></table></div>`;
+  }
+
+  function viewErrors(){
+    return (ui.errTab || 'qc') === 'qc' ? viewQcLedger(qcStats(qcFiltered())) : viewInspErrors();
+  }
+
+  function viewInspErrors(){
+    const tabBar = `<div class="card mb16">
+        <div class="filters">
+          <div class="seg">${[['qc','错因台账（12.17–12.21）'],['insp','抽检错误（原有）']].map(p =>
+            `<button data-act="err-tab" data-t="${p[0]}" class="${(ui.errTab || 'qc') === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
+        </div></div>`;
+    const cur = inspIn(daysBack(ui.errDays - 1), TODAY, ui.errMember);
+    const prevFrom = daysBack(ui.errDays * 2 - 1), prevTo = daysBack(ui.errDays);
+    const prev = inspIn(prevFrom, prevTo, ui.errMember);
+    const tc = typeCount(cur), tp = typeCount(prev);
+    const totalErr = Object.keys(tc).reduce((s,k) => s + tc[k], 0);
+    const donutData = TYPES.map(t => ({ label:t, value:tc[t], color:TYPE_COLOR[t] })).filter(d => d.value > 0);
+
+    const rows = TYPES.map(t => {
+      const c = tc[t] || 0, p = tp[t] || 0;
+      const diff = c - p;
+      const arrow = p === 0 && c === 0 ? '' : diff > 0 ? `<span style="color:#d0342c">↑ ${diff}</span>` : diff < 0 ? `<span style="color:#15a05a">↓ ${Math.abs(diff)}</span>` : '<span class="muted">持平</span>';
+      const people = new Set(cur.filter(i => !i.ok && (i.type || '其他') === t).map(i => i.memberId)).size;
+      return `<tr>
+        <td class="nowrap"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${TYPE_COLOR[t]};margin-right:7px"></i>${esc(t)}</td>
+        <td class="num">${c}</td>
+        <td class="num">${totalErr ? (c / totalErr * 100).toFixed(1) + '%' : '—'}</td>
+        <td class="num">${people}</td>
+        <td class="num">${arrow}</td>
+      </tr>`;
+    }).join('');
+
+    return tabBar + `
+      <div class="card mb16">
+        <div class="filters">
+          <select data-act="err-member">
+            <option value="">全部人员</option>
+            ${db.members.map(m => `<option value="${esc(m.id)}" ${ui.errMember === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}
+          </select>
+          <div class="seg">${[7,14,30].map(n => `<button data-act="err-range" data-n="${n}" class="${ui.errDays===n?'on':''}">${n}天</button>`).join('')}</div>
+          <span class="muted" style="margin-left:auto">本期抽检 ${cur.length} 条，错误 ${totalErr} 条</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>错误类型占比<span class="sub">近 ${ui.errDays} 天</span></h3></div>
+          <div class="card-b">${donut(donutData)}</div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>类型明细与环比<span class="sub">对比上一个 ${ui.errDays} 天</span></h3></div>
+          <div class="tscroll"><table>
+            <thead><tr><th>错误类型</th><th class="num">次数</th><th class="num">占比</th><th class="num">涉及人数</th><th class="num">环比</th></tr></thead>
+            <tbody>${rows}</tbody></table></div>
+        </div>
+      </div>
+      <div class="note">
+        <b>怎么用这张表：</b>占比最高的类型通常是下一场培训的主题；「环比 ↑」的说明最近在恶化，要重点看；
+        如果某类错误集中在少数人身上，优先做一对一复核，而不是全员培训。
+      </div>`;
+  }
+
+  /* ================= 视图：预警中心 ================= */
+  function viewAlerts(){
+    const alerts = computeAlerts();
+    const groups = [
+      { level:'red', title:'红色预警 · 质量严重下滑' },
+      { level:'orange', title:'橙色预警 · 连续不合格 / 持续下降' },
+      { level:'yellow', title:'黄色预警 · 单次不合格 / 同类错误重复' },
+      { level:'project', title:'项目级预警' }
+    ];
+    return `
+      <div class="note mb16">
+        预警规则：单次抽检错误率 ≥ 30% 触发黄色；连续两次 ≥ 25%、或连续 3 次上升且最近 ≥ 15% 触发橙色；
+        单次 ≥ 45% 或连续 3 次 ≥ 35% 触发红色；当日题包通过率 &lt; 80% 触发项目预警。处理完点击「标记已处理」即可归档。
+      </div>
+      ${alerts.length ? groups.map(g => {
+        const items = alerts.filter(a => a.level === g.level);
+        if(!items.length) return '';
+        return `<div class="card mb16"><div class="card-h"><h3>${g.title}<span class="sub">${items.length} 条</span></h3></div>
+          ${items.map(alertRow).join('')}</div>`;
+      }).join('') : `<div class="card"><div class="empty"><div class="ico">✓</div><p>当前没有未处理的预警，质量状态平稳。</p></div></div>`}
+    `;
+  }
+
+  /* ================= 视图：案例库 ================= */
+  function caseList(){
+    let list = db.cases.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+    if(ui.caseType) list = list.filter(c => (c.type || '其他') === ui.caseType);
+    if(ui.caseQ){
+      const q = ui.caseQ.toLowerCase();
+      list = list.filter(c => [c.videoTitle, c.wrong, c.right, c.reason, c.standard, c.batch]
+        .join(' ').toLowerCase().includes(q));
+    }
+    return list;
+  }
+  function casesGridHtml(){
+    const list = caseList();
+    if(!list.length) return '<div class="empty"><div class="ico">▤</div><p>没有符合条件的案例</p></div>';
+    return `<div class="case-grid">${list.map(c => `
+      <div class="card case" data-act="view-case" data-id="${esc(c.id)}">
+        <div class="ch"><span class="cv">${esc(c.videoTitle || '未命名案例')}</span>
+          <span class="badge" style="background:${TYPE_COLOR[c.type] || '#93a0b5'}1a;color:${TYPE_COLOR[c.type] || '#69728a'}">${esc(c.type || '其他')}</span></div>
+        <div class="cl">${esc(c.wrong || '')}</div>
+        <div class="cf"><span>${esc(c.date)}${c.memberId ? ' · ' + esc(mName(c.memberId)) : ''}</span><span>查看 →</span></div>
+      </div>`).join('')}</div>`;
+  }
+  function viewCases(){
+    const list = caseList();
+    return `
+      <div class="card mb16">
+        <div class="filters">
+          <div class="sp"><input type="text" id="caseQ" placeholder="搜索案例内容" value="${esc(ui.caseQ)}"></div>
+          <select data-act="case-type">
+            <option value="">全部类型</option>
+            ${TYPES.map(t => `<option value="${esc(t)}" ${ui.caseType === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+          </select>
+          <span class="muted" style="margin-left:auto">共 ${list.length} 个案例</span>
+          <button class="btn primary sm" data-act="add-case">+ 新增案例</button>
+        </div>
+      </div>
+      ${list.length ? `<div id="caseGrid">${casesGridHtml()}</div>`
+      : `<div class="card"><div class="empty"><div class="ico">▤</div><p>还没有案例。把质检中发现的典型错误整理成案例，员工可以自己先学，减少重复犯错。</p>
+        <button class="btn primary" data-act="add-case">+ 新增案例</button></div></div>`}`;
+  }
+
+  /* ================= 视图：数据录入 ================= */
+  function viewData(){
+    const dailies = db.dailies.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)) || b.createdAt - a.createdAt).slice(0, 15);
+    const insp = db.inspections.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)) || b.createdAt - a.createdAt).slice(0, 20);
+    return `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>每日产量录入<span class="sub">每人每天一条</span></h3>
+            <button class="btn primary sm" data-act="add-daily">+ 录入日报</button></div>
+          ${dailies.length ? `<div class="tscroll"><table><thead><tr><th>日期</th><th>姓名</th><th class="num">产量</th><th class="num">题包</th><th class="num">返修</th><th></th></tr></thead><tbody>
+            ${dailies.map(d => `<tr>
+              <td class="nowrap num">${esc(d.date)}</td>
+              <td class="nowrap">${esc(mName(d.memberId))}</td>
+              <td class="num">${num(d.output,0)}</td>
+              <td class="num">${num(d.batchPassed,0)}/${num(d.batchTotal,0)}</td>
+              <td class="num">${num(d.rework,0)}</td>
+              <td><button class="btn link" data-act="del-daily" data-id="${esc(d.id)}">删除</button></td>
+            </tr>`).join('')}
+          </tbody></table></div>` : '<div class="empty" style="padding:28px 16px"><p style="margin:0">还没有日报数据</p></div>'}
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>抽检记录<span class="sub">最新 20 条</span></h3>
+            <button class="btn primary sm" data-act="add-inspect">+ 抽检记录</button></div>
+          ${insp.length ? `<div class="tscroll"><table><thead><tr><th>日期</th><th>姓名</th><th>题包</th><th>结果</th><th>错误类型</th><th></th></tr></thead><tbody>
+            ${insp.map(i => `<tr>
+              <td class="nowrap num">${esc(i.date)}</td>
+              <td class="nowrap">${esc(mName(i.memberId))}</td>
+              <td class="nowrap">${esc(i.batch || '—')}</td>
+              <td class="nowrap">${i.ok ? '<span class="badge lv-A">合格</span>' : '<span class="badge lv-D">不合格</span>'}</td>
+              <td class="nowrap">${esc(i.type || '—')}</td>
+              <td><button class="btn link" data-act="del-inspect" data-id="${esc(i.id)}">删除</button></td>
+            </tr>`).join('')}
+          </tbody></table></div>` : '<div class="empty" style="padding:28px 16px"><p style="margin:0">还没有抽检记录</p></div>'}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>批量导入与数据管理</h3></div>
+        <div class="card-b">
+          <div class="note" style="margin-bottom:14px">
+            <b>Excel / CSV 导入：</b>支持两类表格，表头需包含对应列名（顺序不限）。先把 Excel 另存为 CSV（UTF-8），再导入。<br>
+            · 人员表：<code>姓名, 小组, 岗位, 批次</code>（同名人员会更新小组、岗位与批次）<br>
+            · 抽检表：<code>日期, 姓名, 题包, 题目, 是否合格, 错误类型, 问题描述</code>（是否合格填「是 / 否」）
+          </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="btn ghost" data-act="add-member">+ 添加人员</button>
+            <button class="btn ghost" data-act="tpl-member">下载人员表模板</button>
+            <button class="btn ghost" data-act="tpl-inspect">下载抽检表模板</button>
+            <button class="btn primary" data-act="import">导入 CSV</button>
+            <button class="btn primary" data-act="paste">粘贴导入（企微表 / Excel）</button>
+          </div>
+          <div style="height:1px;background:var(--line);margin:18px 0"></div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="btn ghost" data-act="export-member">导出人员汇总</button>
+            <button class="btn ghost" data-act="export-inspect">导出抽检明细</button>
+            <button class="btn ghost" data-act="backup">备份数据（JSON）</button>
+            <button class="btn ghost" data-act="demo">载入示例数据</button>
+            <button class="btn danger" data-act="clear">清空全部数据</button>
+          </div>
+          <div class="note" style="margin-top:14px">
+            当前共 <b>${db.members.length}</b> 人、<b>${db.dailies.length}</b> 条日报、<b>${db.inspections.length}</b> 条抽检、<b>${db.cases.length}</b> 个案例。
+            数据保存在本机浏览器，换电脑或清理浏览器数据会丢失，请定期备份。
+          </div>
+          ${(db.retired && db.retired.length) ? `
+          <div class="note" style="margin-top:12px;background:#fff7ed;border-color:#f3d5b5">
+            <b>淘汰名单（${db.retired.length} 人）：</b>${db.retired.map(n => esc(n)).join('、')}
+            <br>这些人的历史产量不计入统计，导入企微表时也不会自动重建；确有误删可点右侧恢复。
+            <button class="btn ghost" data-act="restore-retired" style="margin-left:8px;padding:2px 9px;font-size:12px">清空淘汰名单</button>
+          </div>` : ''}
+        </div>
+      </div>`;
+  }
+
+  /* ================= 渲染 ================= */
+  const TITLES = {
+    overview:['总览驾驶舱', '今日与近 7 日的项目质量概况'],
+    staff:['人员质量监控', '按人查看作业量、抽检量、错误率与等级'],
+    output:['每日产量看板', '每人每天的产量明细，横向看节奏、纵向看个人'],
+    errors:['质量板块 · 错因分析', '按板块、性质、人分类看清错因占比'],
+    alerts:['质量预警', '自动识别的异常人员与项目风险'],
+    cases:['错误案例库', '沉淀典型错误，供员工自查学习'],
+    growth:['成长档案', '单个人员的质量变化、错误结构与培训记录'],
+    data:['数据录入与导入', '录入日报与抽检，批量导入导出数据']
+  };
+
+  function render(){
+    const v = ui.view;
+    const adm = isAdmin();
+    const sub = isSub();
+    document.body.classList.toggle('readonly', !adm);
+    document.body.classList.toggle('subadmin', sub);
+    if($('#adminBadge')){
+      $('#adminBadge').style.display = (adm || sub) ? '' : 'none';
+      $('#adminBadge').textContent = roleName();
+      $('#adminBadge').style.background = sub ? '#fff4e5' : '#eef3ff';
+      $('#adminBadge').style.color = sub ? '#a9650b' : '#2557d6';
+    }
+    if($('#loginBtn')) $('#loginBtn').style.display = (adm || sub) ? 'none' : '';
+    if($('#logoutBtn')) $('#logoutBtn').style.display = (adm || sub) ? '' : 'none';
+    if($('#collabBtn')) $('#collabBtn').style.display = (adm || sub) ? '' : 'none';
+    if($('#modeTag')) $('#modeTag').textContent = adm ? '管理员模式' : (sub ? '小管理员 · ' + SUB_NAME : '只读浏览');
+    const t = TITLES[v] || TITLES.overview;
+    $('#pageTitle').textContent = t[0];
+    $('#pageSub').textContent = t[1];
+    Array.from(document.querySelectorAll('#nav button')).forEach(b => {
+      b.classList.toggle('active', b.dataset.view === v || (v === 'growth' && b.dataset.view === 'staff'));
+    });
+    const map = { overview:viewOverview, staff:viewStaff, output:viewOutput, errors:viewErrors, alerts:viewAlerts, cases:viewCases, growth:viewGrowth, data:viewData };
+    $('#view').innerHTML = (map[v] || viewOverview)();
+
+    // 侧栏计数
+    const alerts = computeAlerts();
+    const na = alerts.filter(a => a.memberId).length;
+    $('#navAlert').textContent = na;
+    $('#navAlert').style.display = na ? '' : 'none';
+    $('#navStaff').textContent = db.members.filter(m => m.active !== false).length;
+    $('#navCase').textContent = db.cases.length;
+    // 产量柱图若因日期多而横向滚动，默认停到最右（最近的日期）
+    Array.from(document.querySelectorAll('.sb-body')).forEach(b => { b.scrollLeft = b.scrollWidth; });
+    window.scrollTo(0, 0);
+  }
+  const go = v => { ui.view = v; render(); };
+
+  /* ================= 弹窗表单 ================= */
+  function openSheet(title, sub, body, footHtml){
+    $('#sheet').innerHTML = `
+      <div class="sheet-h"><div><h2>${esc(title)}</h2><div class="s">${esc(sub || '')}</div></div>
+        <button class="xbtn" data-act="close">×</button></div>
+      <div class="sheet-b">${body}</div>
+      <div class="sheet-f">${footHtml}</div>`;
+    $('#modal').classList.add('open');
+  }
+  function closeSheet(){ $('#modal').classList.remove('open'); $('#sheet').innerHTML = ''; }
+
+  function memberOptions(selected){
+    return db.members.map(m => `<option value="${esc(m.id)}" ${selected === m.id ? 'selected' : ''}>${esc(m.name)}${m.team ? '（' + esc(m.team) + (batchLabel(m.batch) ? '·' + esc(batchLabel(m.batch)) : '') + '）' : ''}</option>`).join('');
+  }
+  function typeOptions(selected){
+    return '<option value="">请选择</option>' + TYPES.map(t => `<option value="${esc(t)}" ${selected === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  }
+  function needMembers(){
+    if(!db.members.length){ toast('请先添加人员'); go('data'); return false; }
+    return true;
+  }
+
+  function openDailyForm(){
+    if(!needMembers()) return;
+    openSheet('录入日报', '每人每天一条，重复录入会新增一条（可删除旧条目）', `
+      <div class="f3">
+        <label class="fld"><span>日期 <em>*</em></span><input type="date" id="d_date" value="${TODAY}"></label>
+        <label class="fld"><span>姓名 <em>*</em></span><select id="d_member">${memberOptions()}</select></label>
+        <label class="fld"><span>完成条数（产量）</span><input type="number" id="d_output" min="0" value="0"></label>
+      </div>
+      <div class="f3">
+        <label class="fld"><span>题包总数</span><input type="number" id="d_bt" min="0" value="0"></label>
+        <label class="fld"><span>通过题包</span><input type="number" id="d_bp" min="0" value="0"></label>
+        <label class="fld"><span>返修条数</span><input type="number" id="d_rework" min="0" value="0"></label>
+      </div>
+      <label class="fld"><span>备注</span><input type="text" id="d_note" placeholder="如：请假半天、临时调组"></label>
+    `, `<button class="btn ghost" data-act="close">取消</button>
+        <button class="btn primary" data-act="save-daily">保存</button>`);
+  }
+
+  function openInspectForm(){
+    if(!needMembers()) return;
+    openSheet('新增抽检记录', '一条记录对应一道题（一个视频片段的质检结果）', `
+      <div class="f3">
+        <label class="fld"><span>日期 <em>*</em></span><input type="date" id="i_date" value="${TODAY}"></label>
+        <label class="fld"><span>姓名 <em>*</em></span><select id="i_member">${memberOptions()}</select></label>
+        <label class="fld"><span>题包</span><input type="text" id="i_batch" placeholder="如：题包A-021"></label>
+      </div>
+      <label class="fld"><span>题目 / 视频编号</span><input type="text" id="i_item" placeholder="如：VID_1024 或 第 12 题"></label>
+      <div class="f2">
+        <label class="fld"><span>质检结果 <em>*</em></span>
+          <select id="i_ok"><option value="true">合格</option><option value="false">不合格</option></select></label>
+        <label class="fld"><span>错误类型</span><select id="i_type">${typeOptions()}</select></label>
+      </div>
+      <label class="fld"><span>问题描述</span><input type="text" id="i_detail" placeholder="如：漏掉第 8 秒人物拿起水杯的动作"></label>
+      <label class="fld"><span>备注</span><input type="text" id="i_note" placeholder="可选"></label>
+    `, `<button class="btn ghost" data-act="close">取消</button>
+        <button class="btn primary" data-act="save-inspect">保存</button>`);
+  }
+
+  /* ================= 管理员登录 ================= */
+  function openAdminLogin(){
+    openSheet('管理员登录', '只有管理员能录入与修改数据，其他人只能只读浏览', `
+      <label class="fld"><span>管理口令 <em>*</em></span><input type="password" id="a_pin" placeholder="请输入管理口令" autocomplete="off"></label>
+      <div class="note" style="margin-top:10px">管理员口令可编辑全部板块；小管理员（${SUB_NAME}）只能维护「错误案例库」与「成长档案」。口令只在本浏览器本次会话内有效，关闭浏览器后自动退出。</div>
+    `, `<button class="btn ghost" data-act="close">取消</button>
+        <button class="btn primary" data-act="admin-check">进入管理员模式</button>`);
+    setTimeout(() => { const i = $('#a_pin'); if(i) i.focus(); }, 60);
+  }
+  function checkAdminPin(){
+    const box = $('#a_pin');
+    const v = box ? String(box.value || '').trim() : '';
+    if(v && v === ADMIN_PIN){
+      setAdmin('owner'); closeSheet(); render(); toast('已进入管理员模式 · SZH，全部板块可编辑');
+    } else if(v && v === SUB_PIN){
+      setAdmin('sub'); closeSheet(); render(); toast('已进入小管理员模式 · ' + SUB_NAME + '，可维护错误案例库与成长档案');
+    } else {
+      toast('口令不正确，当前仍是只读浏览');
+      if(box){ box.value = ''; box.focus(); }
+    }
+  }
+
+  function openMemberForm(id){
+    const m = id ? mOf(id) : null;
+    openSheet(m ? '编辑人员' : '添加人员', '', `
+      <div class="f3">
+        <label class="fld"><span>姓名 <em>*</em></span><input type="text" id="m_name" value="${m ? esc(m.name) : ''}"></label>
+        <label class="fld"><span>小组 / 基地</span><input type="text" id="m_team" value="${m ? esc(m.team || '') : ''}" placeholder="如：泰安"></label>
+        <label class="fld"><span>批次</span><input type="text" id="m_batch" value="${m ? esc(m.batch || '') : ''}" placeholder="如：11"></label>
+      </div>
+      <div class="f2">
+        <label class="fld"><span>岗位</span><input type="text" id="m_role" value="${m ? esc(m.role || '作业员') : '作业员'}"></label>
+        <label class="fld"><span>入职日期</span><input type="date" id="m_join" value="${m ? esc(m.joinDate || '') : TODAY}"></label>
+      </div>
+      <label class="fld"><span>状态</span>
+        <select id="m_active"><option value="true" ${!m || m.active !== false ? 'selected' : ''}>在岗</option>
+        <option value="false" ${m && m.active === false ? 'selected' : ''}>已离职</option></select></label>
+    `, `<button class="btn danger" data-act="del-member" data-id="${m ? esc(m.id) : ''}" style="${m ? '' : 'display:none'}">删除人员</button>
+        <button class="btn ghost" data-act="close">取消</button>
+        <button class="btn primary" data-act="save-member" data-id="${m ? esc(m.id) : ''}">保存</button>`);
+  }
+
+  function openCaseForm(){
+    openSheet('新增错误案例', '把典型错误沉淀下来，员工可对照学习', `
+      <div class="f3">
+        <label class="fld"><span>日期</span><input type="date" id="c_date" value="${TODAY}"></label>
+        <label class="fld"><span>责任人</span><select id="c_member"><option value="">不指定</option>${memberOptions()}</select></label>
+        <label class="fld"><span>错误类型 <em>*</em></span><select id="c_type">${typeOptions()}</select></label>
+      </div>
+      <label class="fld"><span>视频 / 题目</span><input type="text" id="c_video" placeholder="如：VID_1024（或粘贴视频链接）"></label>
+      <div class="f2">
+        <label class="fld"><span>错误内容 <em>*</em></span><textarea id="c_wrong" placeholder="员工作业中错误的部分"></textarea></label>
+        <label class="fld"><span>正确内容 <em>*</em></span><textarea id="c_right" placeholder="标准答案 / 正确写法"></textarea></label>
+      </div>
+      <div class="f2">
+        <label class="fld"><span>错误原因</span><textarea id="c_reason" placeholder="如：只描述了主要人物，忽略了背景动作"></textarea></label>
+        <label class="fld"><span>正确标准</span><textarea id="c_standard" placeholder="如：主体动作 + 关键细节 + 场景要素，缺一不可"></textarea></label>
+      </div>
+    `, `<button class="btn ghost" data-act="close">取消</button>
+        <button class="btn primary" data-act="save-case">保存</button>`);
+  }
+
+  function openCaseView(id){
+    const c = db.cases.find(x => x.id === id);
+    if(!c) return;
+    openSheet(c.videoTitle || '案例详情', `${c.date} · ${c.type || '其他'}${c.memberId ? ' · ' + mName(c.memberId) : ''}`, `
+      <div class="sec">错误内容</div>
+      <div class="note" style="color:#b3271f;background:#fdf3f2;border-color:#f7d9d6">${esc(c.wrong || '—')}</div>
+      <div class="sec">正确内容</div>
+      <div class="note" style="color:#0f7a44;background:#f0faf4;border-color:#d3efdd">${esc(c.right || '—')}</div>
+      <div class="sec">错误原因</div>
+      <div>${esc(c.reason || '—')}</div>
+      <div class="sec">正确标准</div>
+      <div style="margin-bottom:14px">${esc(c.standard || '—')}</div>
+    `, `<button class="btn danger" data-act="del-case" data-id="${esc(c.id)}">删除案例</button>
+        <button class="btn ghost" data-act="close">关闭</button>`);
+  }
+
+  function openTrainingForm(memberId){
+    openSheet('记录培训 / 整改', '用于观察培训后的质量变化', `
+      <div class="f2">
+        <label class="fld"><span>日期</span><input type="date" id="t_date" value="${TODAY}"></label>
+        <label class="fld"><span>人员</span><select id="t_member">${memberOptions(memberId)}</select></label>
+      </div>
+      <label class="fld"><span>主题</span><input type="text" id="t_topic" placeholder="如：内容遗漏专项复盘"></label>
+      <label class="fld"><span>说明</span><textarea id="t_note" placeholder="培训内容、整改要求、跟进方式"></textarea></label>
+    `, `<button class="btn ghost" data-act="close">取消</button>
+        <button class="btn primary" data-act="save-training">保存</button>`);
+  }
+
+  /* ================= 保存动作 ================= */
+  function saveDaily(){
+    const date = $('#d_date').value || TODAY;
+    const memberId = $('#d_member').value;
+    if(!memberId){ toast('请选择人员'); return; }
+    const bt = num($('#d_bt').value, 0), bp = num($('#d_bp').value, 0);
+    if(bp > bt){ toast('通过题包不能大于题包总数'); return; }
+    db.dailies.push({
+      id: uid(), date, memberId,
+      output: num($('#d_output').value, 0),
+      batchTotal: bt, batchPassed: bp,
+      rework: num($('#d_rework').value, 0),
+      note: $('#d_note').value.trim(),
+      createdAt: Date.now()
+    });
+    save(); closeSheet(); render(); toast('日报已保存');
+  }
+
+  function saveInspect(){
+    const date = $('#i_date').value || TODAY;
+    const memberId = $('#i_member').value;
+    const ok = $('#i_ok').value === 'true';
+    const type = $('#i_type').value;
+    if(!memberId){ toast('请选择人员'); return; }
+    if(!ok && !type){ toast('不合格记录请选择错误类型'); return; }
+    db.inspections.push({
+      id: uid(), date, memberId,
+      batch: $('#i_batch').value.trim(),
+      item: $('#i_item').value.trim(),
+      ok, type: ok ? '' : type,
+      detail: $('#i_detail').value.trim(),
+      note: $('#i_note').value.trim(),
+      createdAt: Date.now()
+    });
+    save(); closeSheet(); render(); toast('抽检记录已保存');
+  }
+
+  function saveMember(id){
+    const name = $('#m_name').value.trim();
+    if(!name){ toast('请填写姓名'); return; }
+    const payload = {
+      name, team: $('#m_team').value.trim(),
+      batch: $('#m_batch').value.trim().replace(/批$/, ''),
+      role: $('#m_role').value.trim() || '作业员',
+      joinDate: $('#m_join').value,
+      active: $('#m_active').value === 'true'
+    };
+    if(id){
+      const m = mOf(id);
+      if(m) Object.assign(m, payload);
+      toast('已更新');
+    }else{
+      db.members.push(Object.assign({ id: uid(), createdAt: Date.now() }, payload));
+      toast('人员已添加');
+    }
+    save(); closeSheet(); render();
+  }
+
+  function saveCase(){
+    const type = $('#c_type').value;
+    const wrong = $('#c_wrong').value.trim();
+    const right = $('#c_right').value.trim();
+    if(!type || !wrong || !right){ toast('错误类型、错误内容、正确内容为必填'); return; }
+    db.cases.push({
+      id: uid(), date: $('#c_date').value || TODAY,
+      memberId: $('#c_member').value || '',
+      type, videoTitle: $('#c_video').value.trim(),
+      wrong, right,
+      reason: $('#c_reason').value.trim(),
+      standard: $('#c_standard').value.trim(),
+      createdAt: Date.now()
+    });
+    save(); closeSheet(); render(); toast('案例已保存');
+  }
+
+  function saveTraining(){
+    const memberId = $('#t_member').value;
+    if(!memberId){ toast('请选择人员'); return; }
+    db.trainings.push({
+      id: uid(), memberId, date: $('#t_date').value || TODAY,
+      topic: $('#t_topic').value.trim() || '培训',
+      note: $('#t_note').value.trim(),
+      createdAt: Date.now()
+    });
+    save(); closeSheet(); render(); toast('已记录');
+  }
+
+  /* ================= CSV ================= */
+  function download(name, text, mime){
+    const blob = new Blob(['\uFEFF' + text], { type: mime || 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  const cell = v => '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"';
+
+  function parseDSV(text, delim){
+    text = String(text).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const rows = []; let row = [], cur = '', q = false;
+    for(let i = 0; i < text.length; i++){
+      const c = text[i];
+      if(q){
+        if(c === '"'){ if(text[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+        else cur += c;
+      }else{
+        if(c === '"') q = true;
+        else if(c === delim){ row.push(cur); cur = ''; }
+        else if(c === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+        else cur += c;
+      }
+    }
+    if(cur !== '' || row.length){ row.push(cur); rows.push(row); }
+    return rows.filter(r => r.some(x => String(x).trim() !== ''));
+  }
+  function parseCSV(text){ return parseDSV(text, ','); }
+  function normDate(s){
+    s = String(s || '').trim();
+    s = s.replace(/\//g, '-').replace(/\./g, '-');
+    const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(!m) return '';
+    return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  }
+
+  function importJSON(file){
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const parsed = JSON.parse(String(reader.result).replace(/^\uFEFF/, ''));
+        const d = parsed && parsed.data ? parsed.data : parsed;
+        if(!d || !Array.isArray(d.members)){ toast('这不是本平台导出的备份文件'); return; }
+        if(!confirm('导入备份会覆盖当前全部数据（人员、日报、抽检、案例、培训），确定继续？')) return;
+        db = {
+          members: d.members || [], dailies: d.dailies || [], inspections: d.inspections || [],
+          cases: d.cases || [], trainings: d.trainings || [],
+          dismissed: (d.dismissed && typeof d.dismissed === 'object') ? d.dismissed : {},
+          retired: Array.isArray(d.retired) ? d.retired : [],
+          cleared: !!d.cleared
+        };
+        save(); render(); toast('备份已恢复');
+      }catch(e){ toast('备份文件解析失败'); }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function importCSV(file){    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const rows = parseCSV(String(reader.result));
+        if(rows.length < 2){ toast('文件内容为空'); return; }
+        const head = rows[0].map(h => String(h).trim());
+        const idx = name => head.findIndex(h => h.replace(/\s/g,'') === name.replace(/\s/g,''));
+        const hasInspect = idx('日期') !== -1 && idx('姓名') !== -1
+          && (idx('是否合格') !== -1 || idx('错误类型') !== -1);
+        const hasMember = idx('姓名') !== -1 && idx('日期') === -1;
+
+        if(hasInspect){
+          let added = 0, skipped = 0;
+          const okIdx = idx('是否合格'), typeIdx = idx('错误类型');
+          rows.slice(1).forEach(r => {
+            const date = normDate(r[idx('日期')]);
+            const name = String(r[idx('姓名')] || '').trim();
+            if(!date || !name){ skipped++; return; }
+            let m = db.members.find(x => x.name === name);
+            if(!m){ m = { id: uid(), name, team: '', batch: '', role: '作业员', active: true, createdAt: Date.now() }; db.members.push(m); }
+            const typeRaw = typeIdx !== -1 ? String(r[typeIdx] || '').trim() : '';
+            const okRaw = okIdx !== -1 ? String(r[okIdx] || '').trim() : (typeRaw ? '否' : '是');
+            const ok = /^(是|合格|y|yes|true|1)$/i.test(okRaw);
+            const type = TYPES.includes(typeRaw) ? typeRaw : (ok ? '' : '其他');
+            db.inspections.push({
+              id: uid(), date, memberId: m.id,
+              batch: String(r[idx('题包')] || '').trim(),
+              item: String(r[idx('题目')] || '').trim(),
+              ok, type,
+              detail: String(r[idx('问题描述')] || '').trim(),
+              note: '', createdAt: Date.now()
+            });
+            added++;
+          });
+          save(); render();
+          toast(`导入抽检记录 ${added} 条${skipped ? '，跳过 ' + skipped + ' 条' : ''}`);
+        }else if(hasMember){
+          let added = 0, updated = 0;
+          const batchIdx = idx('批次'), teamIdx = idx('小组'), roleIdx = idx('岗位');
+          rows.slice(1).forEach(r => {
+            const name = String(r[idx('姓名')] || '').trim();
+            if(!name) return;
+            const team = teamIdx !== -1 ? String(r[teamIdx] || '').trim() : '';
+            const role = roleIdx !== -1 ? (String(r[roleIdx] || '').trim() || '作业员') : '作业员';
+            const batch = batchIdx !== -1 ? String(r[batchIdx] || '').trim().replace(/批$/, '') : '';
+            const exist = db.members.find(x => x.name === name);
+            if(exist){
+              if(team) exist.team = team;
+              if(role) exist.role = role;
+              if(batch) exist.batch = batch;
+              updated++;
+              return;
+            }
+            db.members.push({
+              id: uid(), name, team, role, batch,
+              active: true, createdAt: Date.now()
+            });
+            added++;
+          });
+          save(); render();
+          toast(`导入人员 ${added} 人${updated ? '，更新已有 ' + updated + ' 人' : ''}`);
+        }else{
+          // 既不是人员表也不是抽检表：按作业流水 / 质检明细再试一次（企微表直接导出的 CSV）
+          const res = applyRows(rows);
+          if(!res){ return; }
+          const label = res.mode === 'inspect' ? '抽检记录' : '日报产量';
+          toast(`已导入${label}：新增 ${res.added} 条` +
+            (res.updated ? `，覆盖 ${res.updated} 条` : '') +
+            (res.skipped ? `，跳过 ${res.skipped} 条空行/重复` : '') +
+            (res.batchNote ? `，人员批次补 ${res.batchNote}` : ''));
+        }
+      }catch(e){ toast('导入失败：文件解析出错'); }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function exportMemberCSV(){
+    const head = ['姓名','小组','岗位','批次','作业量','抽检量','错误量','错误率%','质量等级','返修'];
+    const lines = [head.map(cell).join(',')];
+    staffRows().forEach(({m,s}) => {
+      lines.push([m.name, m.team || '', m.role || '', m.batch || '', s.output, s.checked, s.errors,
+        s.rate === null ? '' : s.rate.toFixed(1), s.level, s.rework].map(cell).join(','));
+    });
+    download(`人员质量汇总_近${ui.days}天_${TODAY}.csv`, lines.join('\r\n'));
+    toast('已导出人员汇总');
+  }
+  function exportBoardCSV(){
+    const bd = boardData();
+    if(!bd.dates.length){ toast('当前范围内没有产量数据'); return; }
+    const head = ['姓名','批次','岗位'].concat(bd.dates).concat(['合计','重标(不计产量)','不合格人天','出勤天数','不合格率(%)','日均']);
+    const lines = [head.map(cell).join(',')];
+    bd.rows.forEach(r => {
+      lines.push([r.m.name, batchLabel(r.m.batch) || '', r.m.role || '']
+        .concat(r.arr.map(v => v || ''))
+        .concat([r.total, r.rw || '', r.failDays || '', r.worked,
+          r.worked ? (r.failDays / r.worked * 100).toFixed(1) : '',
+          r.worked ? (r.total / r.worked).toFixed(1) : '']).map(cell).join(','));
+    });
+    lines.push(['每日合计','',''].concat(bd.colTotals.map((v, i) => (v || '') + (bd.rwColTotals[i] ? '(重标' + bd.rwColTotals[i] + ')' : '') + (bd.failCols[i] ? '(不合格' + bd.failCols[i] + ')' : '')))
+      .concat([bd.grand, bd.rwGrand || '', bd.failGrand || '', bd.workGrand || '',
+        bd.workGrand ? (bd.failGrand / bd.workGrand * 100).toFixed(1) : '', '']).map(cell).join(','));
+    download(`每日产量看板_${bd.dates[0]}_${bd.dates[bd.dates.length - 1]}.csv`, lines.join('\r\n'));
+    toast('已导出产量看板');
+  }
+  function exportInspectCSV(){
+    const head = ['日期','姓名','小组','题包','题目','是否合格','错误类型','问题描述'];
+    const lines = [head.map(cell).join(',')];
+    db.inspections.slice().sort((a,b) => String(a.date).localeCompare(String(b.date))).forEach(i => {
+      const m = mOf(i.memberId);
+      lines.push([i.date, m ? m.name : '', m ? (m.team || '') : '', i.batch || '', i.item || '',
+        i.ok ? '是' : '否', i.type || '', i.detail || ''].map(cell).join(','));
+    });
+    download(`抽检明细_${TODAY}.csv`, lines.join('\r\n'));
+    toast('已导出抽检明细');
+  }
+  /* ================= 粘贴导入（企微表 / Excel 复制） ================= */
+  const normHead = h => String(h || '').replace(/[\s\u3000]/g, '').toLowerCase();
+  const PASTE_ALIAS = {
+    date: ['日期','作业日期','date','时间'],
+    name: ['姓名','名字','人员','员工','作业人'],
+    batch: ['队列','题包','批次','batch','queue'],
+    item: ['任务tid','任务id','题目','任务','tid'],
+    ok: ['是否合格','合格','质检结果','质检结论','是否正确'],
+    type: ['错误类型','错误分类','问题类型'],
+    detail: ['问题描述','错误描述','错误说明','备注'],
+    category: ['作业类别','岗位','类别'],
+    hard: ['是否转疑难','转疑难'],
+    ownerBatch: ['人员批次','所属批次','归属批次']
+  };
+  function findCol(head, key){
+    const arr = PASTE_ALIAS[key];
+    for(let i = 0; i < head.length; i++){
+      if(arr.indexOf(normHead(head[i])) !== -1) return i;
+    }
+    for(let i = 0; i < head.length; i++){
+      const h = normHead(head[i]);
+      if(h && arr.some(a => h.indexOf(a) !== -1)) return i;
+    }
+    return -1;
+  }
+  function splitTable(text){
+    const t = String(text).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    if(!t.trim()) return [];
+    const firstLine = t.split('\n').find(l => l.trim() !== '') || '';
+    const delim = firstLine.indexOf('\t') !== -1 ? '\t' : ',';
+    return parseDSV(t, delim);
+  }
+  function analyzeRows(rows){
+    rows = (rows || []).filter(r => Array.isArray(r) && r.some(c => String(c).trim() !== ''));
+    if(rows.length < 2) return { error:'至少要包含表头行和 1 行数据' };
+    const head = rows[0];
+    const col = {};
+    Object.keys(PASTE_ALIAS).forEach(k => { col[k] = findCol(head, k); });
+    if(col.ownerBatch !== -1 && col.batch === col.ownerBatch) col.batch = -1;
+    if(col.date === -1 || col.name === -1) return { error:'没识别到「日期」和「姓名」列，复制时请把表头一起选上' };
+    const mode = (col.ok !== -1 || col.type !== -1) ? 'inspect' : 'output';
+    let blank = 0;
+    const body = rows.slice(1).filter(r => {
+      if(String(r[col.date] || '').trim() === '' || String(r[col.name] || '').trim() === '') return false;
+      // 流水表里「队列 / 任务 / 作业类别」全空的行是导出残留（合并单元格、筛选面板），不算产量
+      if(mode === 'output'){
+        const b = col.batch !== -1 ? String(r[col.batch] || '').trim() : '';
+        const it = col.item !== -1 ? String(r[col.item] || '').trim() : '';
+        const cg = col.category !== -1 ? String(r[col.category] || '').trim() : '';
+        if(!b && !it && !cg){ blank++; return false; }
+      }
+      return true;
+    });
+    if(!body.length) return { error:'表头识别成功，但下面没有有效数据行' };
+    const dates = body.map(r => normDate(r[col.date])).filter(Boolean).sort();
+    const names = new Set(body.map(r => String(r[col.name]).trim()));
+    // 重标包：队列 / 作业类别里写明「重标 / 重做 / 返工」的行，只记录、不计产量
+    const isRw = r => {
+      const q = col.batch !== -1 ? String(r[col.batch] || '') : '';
+      const cg = col.category !== -1 ? String(r[col.category] || '') : '';
+      return /重标|重做|返工|重修/.test(q) || /重标|重做|返工|重修/.test(cg);
+    };
+    const reworkRows = mode === 'output' ? body.filter(isRw).length : 0;
+    return { rows:body, col, mode, head, dates, names, blank, reworkRows,
+      colsMatched: Object.keys(col).filter(k => col[k] !== -1).map(k => head[col[k]]) };
+  }
+  function analyzePaste(text){ return analyzeRows(splitTable(text)); }
+  /* 人员匹配：不存在则创建，存在则补空缺的批次 / 岗位（不覆盖已有手填值） */
+  function ensureMember(name, batch, role, st){
+    // 淘汰人员：不建卡、不计入统计，也不复活历史记录
+    if(Array.isArray(db.retired) && db.retired.indexOf(name) !== -1) return null;
+    let m = db.members.find(x => x.name === name);
+    if(!m){
+      m = { id:uid(), name, team:'', batch: batch || '', role: role || '作业员',
+        active:true, createdAt:Date.now() };
+      db.members.push(m);
+      if(st && batch) st.batchFixed++;
+      return m;
+    }
+    if(batch && !String(m.batch || '').trim()){ m.batch = batch; if(st) st.batchFixed++; }
+    if(role && (!m.role || m.role === '作业员')) m.role = role;
+    return m;
+  }
+  function applyRows(rows, opt){
+    opt = opt || {};
+    const a = analyzeRows(rows);
+    if(a.error){ toast(a.error); return null; }
+    const { col, mode } = a;
+    const rows2 = a.rows;
+    const batchCol = col.ownerBatch !== -1;
+    const batchOf = r => {
+      const v = batchCol ? String(r[col.ownerBatch] || '').trim() : '';
+      return (v || String(opt.batch || '').trim()).replace(/批$/, '');
+    };
+    const roleOf = r => col.category !== -1 ? String(r[col.category] || '').trim() : '';
+    // 同一人可能既有标注又有质检记录：按出现最多的类别当作岗位
+    const catCount = {};
+    if(col.category !== -1){
+      rows2.forEach(r => {
+        const nm = String(r[col.name] || '').trim(), cg = String(r[col.category] || '').trim();
+        if(!nm || !cg) return;
+        catCount[nm] = catCount[nm] || {};
+        catCount[nm][cg] = (catCount[nm][cg] || 0) + 1;
+      });
+    }
+    const mainRole = name => {
+      const m = catCount[name];
+      if(!m) return '';
+      return Object.keys(m).sort((x, y) => m[y] - m[x])[0];
+    };
+    const ownerBatch = rows2.length ? batchOf(rows2[0]) : '';
+    const st = { batchFixed:0 };
+    let added = 0, updated = 0, skipped = a.blank || 0;
+    if(mode === 'inspect'){
+      rows2.forEach(r => {
+        const date = normDate(r[col.date]);
+        const name = String(r[col.name] || '').trim();
+        if(!date || !name){ skipped++; return; }
+        const m = ensureMember(name, batchOf(r), roleOf(r) || mainRole(name), st);
+        if(!m){ skipped++; return; }
+        const okRaw = col.ok !== -1 ? String(r[col.ok] || '').trim() : '';
+        const typeRaw = col.type !== -1 ? String(r[col.type] || '').trim() : '';
+        const ok = okRaw ? /^(是|合格|通过|正常|y|yes|true|1|√)$/i.test(okRaw) : !typeRaw;
+        const type = TYPES.includes(typeRaw) ? typeRaw : (ok ? '' : (typeRaw ? '其他' : '其他'));
+        const item = col.item !== -1 ? String(r[col.item] || '').trim() : '';
+        const batchName = col.batch !== -1 ? String(r[col.batch] || '').trim() : '';
+        const dup = db.inspections.some(x => x.date === date && x.memberId === m.id
+          && (x.item || '') === item && (x.batch || '') === batchName);
+        if(dup){ skipped++; return; }
+        db.inspections.push({
+          id:uid(), date, memberId:m.id, batch:batchName, item, ok, type,
+          detail: col.detail !== -1 ? String(r[col.detail] || '').trim() : '',
+          note:'', createdAt:Date.now()
+        });
+        added++;
+      });
+    }else{
+      // 重标包：队列（或作业类别）里写明「重标 / 重做 / 返工」的行，不计入产量，单独统计
+      const isReworkRow = r => {
+        const q = col.batch !== -1 ? String(r[col.batch] || '') : '';
+        const cg = col.category !== -1 ? String(r[col.category] || '') : '';
+        return /重标|重做|返工|重修/.test(q) || /重标|重做|返工|重修/.test(cg);
+      };
+      const agg = {};
+      rows2.forEach(r => {
+        const date = normDate(r[col.date]);
+        const name = String(r[col.name] || '').trim();
+        if(!date || !name){ skipped++; return; }
+        if(Array.isArray(db.retired) && db.retired.indexOf(name) !== -1){ skipped++; return; }
+        const key = date + '|' + name;
+        if(!agg[key]) agg[key] = { date, name, output:0, reworkPack:0, qc:0, tag:0, batches:new Set(), batch:'', role:roleOf(r) };
+        if(isReworkRow(r)) agg[key].reworkPack++;
+        else {
+          agg[key].output++;
+          const cg = col.category !== -1 ? String(r[col.category] || '') : '';
+          if(/质检/.test(cg)) agg[key].qc++;
+          else if(/标注/.test(cg)) agg[key].tag++;
+        }
+        if(!agg[key].batch) agg[key].batch = batchOf(r);
+        if(col.batch !== -1){
+          const b = String(r[col.batch] || '').trim();
+          if(b && !/重标|重做|返工|重修/.test(b)) agg[key].batches.add(b);
+        }
+      });
+      Object.keys(agg).forEach(k => {
+        const it = agg[k];
+        const m = ensureMember(it.name, it.batch || ownerBatch, it.role || mainRole(it.name), st);
+        if(!m){ return; }
+        const exist = db.dailies.find(d => d.date === it.date && d.memberId === m.id);
+        if(exist){
+          exist.output = it.output;
+          exist.reworkPack = it.reworkPack;
+          exist.qcCount = it.qc;
+          exist.tagCount = it.tag;
+          exist.note = exist.note || '由粘贴导入覆盖';
+          updated++;
+        }else{
+          db.dailies.push({
+            id:uid(), date:it.date, memberId:m.id, output:it.output, reworkPack:it.reworkPack,
+            qcCount:it.qc, tagCount:it.tag,
+            batchTotal:0, batchPassed:0, rework:0, note:'粘贴导入', createdAt:Date.now()
+          });
+          added++;
+        }
+      });
+    }
+    save(); render();
+    return { mode, added, updated, skipped, batchFixed: st.batchFixed,
+      batchNote: st.batchFixed ? st.batchFixed + ' 人' : '' };
+  }
+  function applyPaste(text, opt){ return applyRows(splitTable(text), opt); }
+  let pasteCache = null;
+  function openPasteForm(){
+    pasteCache = null;
+    openSheet('粘贴导入', '从企微文档 / Excel 选中区域（含表头）复制，直接粘贴到下面', `
+      <label class="fld"><span>粘贴内容 <em>*</em></span>
+        <textarea id="p_text" style="min-height:170px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px" placeholder="点这里后按 Ctrl+V 粘贴，例如：&#10;日期\t姓名\t作业类别\t队列\t任务TID&#10;2026/12/15\t贾同姣\t标注\tcaption-part24-batch77-1211\tvideo_clip_1"></textarea>
+      </label>
+      <label class="fld"><span>这批数据属于哪个批次 <i style="color:#93a0b5;font-style:normal">（可选，如 04 / 11 / 16）</i></span>
+        <input id="p_batch" placeholder="留空则不改动人员批次；填了会给本表涉及的人员补上批次">
+      </label>
+      <div id="p_preview" class="note">粘贴后点右下角「识别」查看会导入什么；识别通过再点「导入」。</div>
+      <div class="note" style="margin-top:10px">
+        <b>两种表都能认：</b>带「是否合格 / 错误类型」列的当作<b>质检明细</b>写入抽检；没有合格列的当作<b>作业流水</b>，
+        按「日期 + 姓名」统计行数写成当天产量（同一天同一人重复导入会覆盖为最新值）。
+        <br>队列（或作业类别）里带<b>「重标」</b>的行算重标包，<b>不计入产量</b>，会单独统计在看板的「重标」列。
+      </div>
+    `, `<button class="btn ghost" data-act="close">取消</button>
+        <button class="btn ghost" data-act="paste-check">识别</button>
+        <button class="btn primary" data-act="paste-import">导入</button>`);
+    setTimeout(() => { const t = $('#p_text'); if(t) t.focus(); }, 80);
+  }
+  function checkPaste(){
+    const a = analyzePaste($('#p_text').value);
+    const box = $('#p_preview');
+    if(a.error){ box.innerHTML = '<b style="color:#b3271f">' + esc(a.error) + '</b>'; pasteCache = null; return; }
+    pasteCache = a;
+    const modeText = a.mode === 'inspect' ? '质检明细 → 写入抽检记录' : '作业流水 → 按人天统计产量';
+    box.innerHTML = '<b>识别成功。</b>模式：' + esc(modeText) +
+      '<br>数据行：' + a.rows.length + ' 行；人员：' + a.names.size + ' 人；日期：' +
+      esc(a.dates[0] || '—') + ' ~ ' + esc(a.dates[a.dates.length-1] || '—') +
+      (a.mode === 'output'
+        ? '<br>其中<b style="color:#9a6a12">重标 ' + a.reworkRows + ' 行</b>（队列含「重标」），只记录不计产量；正式产量 ' + (a.rows.length - a.reworkRows) + ' 行'
+        : '') +
+      '<br>识别到的列：' + esc(a.colsMatched.join('、'));
+  }
+  function doPasteImport(){
+    const res = applyPaste($('#p_text').value, { batch: $('#p_batch') ? $('#p_batch').value : '' });
+    if(!res) return;
+    closeSheet();
+    const label = res.mode === 'inspect' ? '抽检记录' : '日报产量';
+    toast(`已导入${label}：新增 ${res.added} 条` +
+      (res.updated ? `，覆盖 ${res.updated} 条` : '') +
+      (res.skipped ? `，跳过重复 ${res.skipped} 条` : '') +
+      (res.batchNote ? `，人员批次已补 ${res.batchNote}` : ''));
+  }
+
+  function backup(){
+    const data = { app:'caption-qm', version:1, exportedAt:new Date().toISOString(), data:db };
+    download(`质量管理备份_${TODAY}.json`, JSON.stringify(data, null, 2), 'application/json;charset=utf-8;');
+    toast('备份已下载');
+  }
+
+  /* ================= 示例数据 ================= */
+  function loadDemo(){
+    if(db.dailies.length && !confirm('示例数据会追加到现有记录中（人员不会重复），继续？')) return;
+    const people = [
+      ['张伟','A组', 0.06], ['李娜','A组', 0.12], ['陈晨','A组', 0.20],
+      ['王强','B组', 0.27], ['刘敏','B组', 0.31], ['赵磊','B组', 0.16]
+    ];
+    let seed = 20261224;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const ids = [];
+    people.forEach(([name, team]) => {
+      const exist = db.members.find(m => m.name === name);
+      const m = exist || { id: uid(), name, team, role:'作业员', joinDate:'2026-11-02', active:true, createdAt:Date.now() };
+      if(!exist) db.members.push(m);
+      ids.push(m.id);
+    });
+    const typePool = ['内容遗漏','内容遗漏','内容遗漏','内容错误','内容错误','描述不完整','描述不完整','标签错误','格式规范','术语不准'];
+    for(let d = 13; d >= 0; d--){
+      const date = daysBack(d);
+      people.forEach((p, pi) => {
+        const memberId = ids[pi];
+        const output = 28 + Math.floor(rnd() * 14);
+        const bt = 4 + Math.floor(rnd() * 3);
+        const bp = bt - (rnd() < 0.28 ? 1 : 0);
+        db.dailies.push({
+          id: uid(), date, memberId, output,
+          batchTotal: bt, batchPassed: Math.max(0, bp),
+          rework: Math.floor(rnd() * 3), note:'', createdAt: Date.now()
+        });
+        const checked = 6 + Math.floor(rnd() * 5);
+        // 近期趋势：刘敏/赵磊上升，陈晨下降
+        let base = p[2];
+        if(p[0] === '刘敏') base = 0.18 + (13 - d) * 0.022;
+        if(p[0] === '赵磊') base = 0.12 + (13 - d) * 0.028;
+        if(p[0] === '陈晨') base = 0.30 - (13 - d) * 0.018;
+        if(p[0] === '王强' && d <= 1) base = 0.34;
+        base = Math.min(0.75, Math.max(0.02, base + (rnd() - 0.5) * 0.06));
+        const errN = Math.round(checked * base);
+        for(let k = 0; k < checked; k++){
+          const bad = k < errN;
+          const t = bad ? typePool[Math.floor(rnd() * typePool.length)] : '';
+          db.inspections.push({
+            id: uid(), date, memberId,
+            batch: '题包' + String.fromCharCode(65 + (k % 3)) + '-' + (100 + d),
+            item: 'VID_' + (1000 + d * 20 + k),
+            ok: !bad, type: t, detail: bad ? '与标准描述不符：' + t : '', note:'', createdAt: Date.now()
+          });
+        }
+      });
+    }
+    db.cases.push({
+      id: uid(), date: daysBack(2), memberId: ids[3], type:'内容遗漏',
+      videoTitle:'VID_1024 厨房场景',
+      wrong:'一名女子在厨房做饭。',
+      right:'一名扎马尾的女子在厨房切菜，左手扶着案板，右侧灶台上放着冒热气的汤锅。',
+      reason:'只描述了主要人物和动作，忽略了环境要素与次要动作细节。',
+      standard:'主体动作 + 次要动作 + 关键物品与环境要素，四类信息齐全才算合格。',
+      createdAt: Date.now()
+    }, {
+      id: uid(), date: daysBack(4), memberId: ids[4], type:'描述不完整',
+      videoTitle:'VID_0987 街头采访',
+      wrong:'受访者在说话，记者在记录。',
+      right:'一名穿深色外套的男子在街头接受采访，边说边用手比划，记者手持话筒位于画面左侧。',
+      reason:'信息量不足，人物位置与动作强度未体现。',
+      standard:'人物外观 + 位置关系 + 动作强度，至少三项。',
+      createdAt: Date.now()
+    }, {
+      id: uid(), date: daysBack(6), memberId: ids[1], type:'标签错误',
+      videoTitle:'VID_0912 运动镜头',
+      wrong:'标签：室内 / 单人',
+      right:'标签：室外 / 多人 / 运动',
+      reason:'场景判断错误，把篮球场看成室内场馆。',
+      standard:'标签需同时校验场景类型、人数、动作类型三项。',
+      createdAt: Date.now()
+    });
+    save(); render(); toast('已载入示例数据');
+  }
+
+  /* ================= 事件 ================= */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if(!el) return;
+    const act = el.dataset.act;
+    const id = el.dataset.id;
+
+    // 只读浏览模式：写操作一律拦住，避免访客误改数据
+    const WRITE = { 'add-daily':1,'add-inspect':1,'add-member':1,'edit-member':1,'add-case':1,'add-training':1,
+      'save-daily':1,'save-inspect':1,'save-member':1,'save-case':1,'save-training':1,
+      'del-daily':1,'del-inspect':1,'del-case':1,'del-training':1,'del-member':1,
+      'import':1,'paste':1,'paste-check':1,'paste-import':1,'clear':1,'restore-retired':1,'demo':1,'dismiss':1,'backup':1 };
+    if(WRITE[act] && !isAdmin() && !(isSub() && SUB_OK[act])){
+      toast(isSub() ? '小管理员只能维护「错误案例库」与「成长档案」，其他板块只读' : '只读浏览模式：只有管理员能修改数据，点右上角「管理员登录」');
+      return;
+    }
+
+    switch(act){
+      case 'admin-login': openAdminLogin(); break;
+      case 'admin-check': checkAdminPin(); break;
+      case 'admin-logout': setAdmin(false); render(); toast('已退出，当前为只读浏览'); break;
+      case 'nav':
+        if(!isAdmin() && el.dataset.view === 'data'){ toast('只读浏览模式：数据维护仅管理员可用'); break; }
+        ui.view = el.dataset.view; if(ui.view === 'growth' && !ui.growthId) ui.growthId = null; render(); break;
+      case 'range': ui.days = parseInt(el.dataset.n, 10); render(); break;
+      case 'board-days': ui.boardDays = parseInt(el.dataset.n, 10); render(); break;
+      case 'board-fail': ui.boardFail = !ui.boardFail; render(); break;
+      case 'prod-dim': ui.prodDim = el.dataset.d === 'role' ? 'role' : 'batch'; render(); break;
+      case 'board-export': exportBoardCSV(); break;
+      case 'err-range': ui.errDays = parseInt(el.dataset.n, 10); render(); break;
+      case 'err-tab': ui.errTab = el.dataset.t === 'insp' ? 'insp' : 'qc'; render(); break;
+      case 'qc-reset': ui.qcDay = ''; ui.qcName = ''; ui.qcBoard = ''; ui.qcKind = ''; ui.qcQ = ''; render(); break;
+      case 'open-member': ui.growthId = id; ui.view = 'growth'; render(); break;
+      case 'add-daily': openDailyForm(); break;
+      case 'add-inspect': openInspectForm(); break;
+      case 'add-member': openMemberForm(null); break;
+      case 'edit-member': openMemberForm(id); break;
+      case 'add-case': openCaseForm(); break;
+      case 'view-case': openCaseView(id); break;
+      case 'add-training': openTrainingForm(id); break;
+      case 'close': closeSheet(); break;
+      case 'save-daily': saveDaily(); break;
+      case 'save-inspect': saveInspect(); break;
+      case 'save-member': saveMember(id); break;
+      case 'save-case': saveCase(); break;
+      case 'save-training': saveTraining(); break;
+      case 'dismiss': db.dismissed[el.dataset.key] = true; save(); render(); toast('已标记处理'); break;
+      case 'del-daily': db.dailies = db.dailies.filter(x => x.id !== id); save(); render(); toast('已删除'); break;
+      case 'del-inspect': db.inspections = db.inspections.filter(x => x.id !== id); save(); render(); toast('已删除'); break;
+      case 'del-case': db.cases = db.cases.filter(x => x.id !== id); save(); closeSheet(); render(); toast('已删除'); break;
+      case 'del-training': db.trainings = db.trainings.filter(x => x.id !== id); save(); render(); toast('已删除'); break;
+      case 'del-member':
+        if(!id) break;
+        if(!confirm('删除该人员？其历史抽检与日报记录会保留，但姓名将显示为「已删除人员」。')) break;
+        { const gone = db.members.find(x => x.id === id);
+          db.members = db.members.filter(x => x.id !== id);
+          if(gone && db.retired.indexOf(gone.name) === -1) db.retired.push(gone.name); }
+        save(); closeSheet(); render(); toast('人员已移出名单（再次导入其数据不会自动建卡）'); break;
+      case 'restore-retired':
+        db.retired = [];
+        save(); render(); toast('淘汰名单已清空，之后导入会重新建卡'); break;
+      case 'tpl-member': download('人员表模板.csv', '姓名,小组,岗位,批次\r\n张三,泰安,标注,11\r\n李四,宜宾,质检,04'); break;
+      case 'tpl-inspect': download('抽检表模板.csv', '日期,姓名,题包,题目,是否合格,错误类型,问题描述\r\n' + TODAY + ',张三,题包A-001,VID_1001,否,内容遗漏,漏掉人物拿起水杯的动作'); break;
+      case 'import': $('#fileInput').click(); break;
+      case 'paste': openPasteForm(); break;
+      case 'paste-check': checkPaste(); break;
+      case 'paste-import': doPasteImport(); break;
+      case 'export-member': exportMemberCSV(); break;
+      case 'export-inspect': exportInspectCSV(); break;
+      case 'backup': backup(); break;
+      case 'demo': loadDemo(); break;
+      case 'clear':
+        if(!confirm('将清空全部人员、日报、抽检、案例与培训记录，且无法恢复。建议先备份。确定继续？')) break;
+        db = { members:[], dailies:[], inspections:[], cases:[], trainings:[], dismissed:{}, retired:[], cleared:true };
+        save(); render(); toast('已清空'); break;
+    }
+  });
+
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if(el.id === 'fileInput'){
+      const f = el.files && el.files[0];
+      if(f){
+        if(/\.json$/i.test(f.name)) importJSON(f); else importCSV(f);
+      }
+      el.value = '';
+      return;
+    }
+    if(el.dataset && el.dataset.act === 'staff-level'){ ui.staffLevel = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'board-batch'){ ui.boardBatch = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'board-role'){ ui.boardRole = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'staff-role'){ ui.staffRole = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'staff-batch'){ ui.staffBatch = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'err-member'){ ui.errMember = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'qc-day'){ ui.qcDay = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'qc-name'){ ui.qcName = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'qc-board'){ ui.qcBoard = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'qc-kind'){ ui.qcKind = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'case-type'){ ui.caseType = el.value; render(); }
+  });
+
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if(el.id === 'staffQ'){
+      ui.staffQ = el.value;
+      const box = $('#staffTable');
+      if(box) box.innerHTML = staffTableHtml();
+    }
+    if(el.id === 'caseQ'){
+      ui.caseQ = el.value;
+      const box = $('#caseGrid');
+      if(box) box.innerHTML = casesGridHtml();
+    }
+    if(el.id === 'qcQ'){
+      ui.qcQ = el.value;
+      const s = qcStats(qcFiltered());
+      const box = $('#qcList');
+      if(box) box.innerHTML = qcListHtml(s);
+      const cnt = $('#qcCount');
+      if(cnt) cnt.textContent = '共 ' + s.total + ' 条' + (s.total && ui.qcQ ? '（筛选：' + ui.qcQ + '）' : '');
+    }
+  });
+
+  $('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeSheet(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('#modal').classList.contains('open')) closeSheet(); });
+
+  if(seedIfEmpty()){
+    setTimeout(() => toast('已预置 ' + db.members.length + ' 人名单，可直接录入日报与抽检'), 500);
+  }
+  if($('#verTag')) $('#verTag').textContent = 'v' + APP_VERSION;
+  render();
+  checkNewVersion();
+
+  /* 旧缓存自检：若线上已有更新版本，顶部提示一键刷新，避免看到的是旧页面 */
+  async function checkNewVersion(){
+    if(location.protocol === 'file:') return;
+    try{
+      const res = await fetch(location.pathname + '?_v=' + Date.now(), {cache:'no-store'});
+      const txt = await res.text();
+      const m = txt.match(/APP_VERSION\s*=\s*'([^']+)'/);
+      if(!m || m[1] === APP_VERSION) return;
+      const bar = document.createElement('div');
+      bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;background:#2557d6;color:#fff;' +
+        'padding:9px 16px;font-size:13px;display:flex;align-items:center;gap:12px;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.2)';
+      bar.innerHTML = '<span>你看到的是旧缓存页面（v' + esc(APP_VERSION) + '），线上已是 v' + esc(m[1]) + '</span>' +
+        '<button style="background:#fff;color:#2557d6;border:0;border-radius:6px;padding:5px 12px;font-size:12.5px;cursor:pointer">立即刷新</button>';
+      bar.querySelector('button').onclick = () => location.reload();
+      document.body.appendChild(bar);
+    }catch(e){ /* 离线或跨域限制时静默 */ }
+  }
+})();
+</script>
+</body>
+</html>
