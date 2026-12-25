@@ -168,6 +168,16 @@
   .bar-track{height:9px; background:#eef1f8; border-radius:999px; overflow:hidden}
   .bar-fill{height:100%; border-radius:999px; transition:width .4s}
   .bar-val{font-size:12px; color:var(--ink2); text-align:right; font-variant-numeric:tabular-nums}
+  /* 出勤看板 */
+  .att-ok{color:#15a05a; font-weight:700}
+  .att-half{color:#d9820b; font-weight:700}
+  .att-leave{color:#7a869a; font-weight:700}
+  .att-none{color:#c6cfdd; font-weight:400}
+  .att-o{background:rgba(21,160,90,.10)}
+  .att-h{background:rgba(217,130,11,.12)}
+  .att-l{background:rgba(138,148,166,.14)}
+  .att-n{background:#fcfdff}
+  .att-name{white-space:nowrap}
   /* 批次堆叠柱状图 */
   .sb-wrap{display:flex; flex-direction:column; gap:10px}
   .sb-legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--ink2)}
@@ -327,6 +337,7 @@
       <div class="nav-grp">生产看板</div>
       <button data-act="nav" data-view="overview" class="active"><span class="ico">◈</span>总览驾驶舱</button>
       <button data-act="nav" data-view="output"><span class="ico">▦</span>每日产量看板</button>
+      <button data-act="nav" data-view="att"><span class="ico">☰</span>出勤看板</button>
       <div class="nav-grp">质量管理</div>
       <button data-act="nav" data-view="staff"><span class="ico">☷</span>人员质量监控<span class="cnt" id="navStaff">0</span></button>
       <button data-act="nav" data-view="errors"><span class="ico">◔</span>质量板块 · 错因分析</button>
@@ -339,7 +350,7 @@
     <div class="side-foot">
       <span id="verTag">v2026.12.25.7</span> · SZH 质量管理平台<br>
       <span id="modeTag">只读浏览</span><br>
-      数据源 · 团队共享表<br>同步 12-25 14:19</div>
+      数据源 · 团队共享表<br>同步 12-25 15:36</div>
   </aside>
 
   <div class="main">
@@ -447,7 +458,7 @@
     ["左淑琪","2026-12-15",3,0,0,3],
     ["关欣宇","2026-12-16",3,2,0,3],
     ["和林杉","2026-12-16",5,2,5,0],
-    ["贾同姣","2026-12-16",2,1,0,2],
+    ["贾同姣","2026-12-16",3,1,0,3],
     ["李昱莹","2026-12-16",3,2,0,3],
     ["倪晗冰","2026-12-16",3,2,0,3],
     ["秦嘉鑫","2026-12-16",3,0,3,0],
@@ -525,7 +536,7 @@
     ["和林杉","2026-12-21",4,1,4,0],
     ["贾同姣","2026-12-21",3,1,0,3],
     ["李昱莹","2026-12-21",3,0,0,3],
-    ["倪晗冰","2026-12-21",2,0,0,2],
+    ["倪晗冰","2026-12-21",3,1,0,3],
     ["秦嘉鑫","2026-12-21",4,0,4,0],
     ["任颖","2026-12-21",3,2,0,3],
     ["王海波","2026-12-21",3,2,3,0],
@@ -543,7 +554,7 @@
     ["和林杉","2026-12-22",4,0,4,0],
     ["贾同姣","2026-12-22",3,2,0,3],
     ["李昱莹","2026-12-22",3,2,0,3],
-    ["倪晗冰","2026-12-22",4,3,0,4],
+    ["倪晗冰","2026-12-22",3,2,0,3],
     ["秦嘉鑫","2026-12-22",3,0,3,0],
     ["任颖","2026-12-22",3,2,0,3],
     ["陶云霞","2026-12-22",3,0,0,3],
@@ -563,7 +574,7 @@
     ["和林杉","2026-12-23",3,1,3,0],
     ["贾同姣","2026-12-23",2,1,0,2],
     ["李昱莹","2026-12-23",2,0,0,2],
-    ["倪晗冰","2026-12-23",1,1,0,1],
+    ["倪晗冰","2026-12-23",2,1,0,2],
     ["秦嘉鑫","2026-12-23",3,0,3,0],
     ["任颖","2026-12-23",2,0,0,2],
     ["陶云霞","2026-12-23",2,2,0,2],
@@ -596,7 +607,229 @@
     ["周睿琪","2026-12-24",3,0,3,0],
     ["邹后萍","2026-12-24",1,0,0,1],
     ["左淑琪","2026-12-24",3,0,0,3],
-    ["倪晗冰","2026-12-25",1,0,0,1]
+    ["关欣宇","2026-12-25",3,0,0,3],
+    ["和林杉","2026-12-25",2,0,2,0],
+    ["贾同姣","2026-12-25",3,0,0,3],
+    ["李昱莹","2026-12-25",3,0,0,3],
+    ["倪晗冰","2026-12-25",1,0,0,1],
+    ["秦嘉鑫","2026-12-25",2,0,2,0],
+    ["任颖","2026-12-25",2,0,0,2],
+    ["陶云霞","2026-12-25",3,0,0,3],
+    ["王海波","2026-12-25",3,0,0,3],
+    ["夏鹏飞","2026-12-25",3,0,3,0],
+    ["张建睿","2026-12-25",2,0,2,0],
+    ["张素雅","2026-12-25",1,0,1,0],
+    ["赵琳","2026-12-25",2,0,2,0],
+    ["赵文菡","2026-12-25",1,0,0,1],
+    ["赵惜菡","2026-12-25",3,0,0,3],
+    ["郑敏敏","2026-12-25",2,0,0,2],
+    ["钟玉婷","2026-12-25",2,0,0,2],
+    ["周睿琪","2026-12-25",1,0,1,0],
+    ["邹后萍","2026-12-25",1,0,0,1],
+    ["左淑琪","2026-12-25",2,0,0,2]
+  ];
+  // 出勤种子（[姓名, 日期, 出勤状态]，状态只有三种：出勤 / 请假半天 / 请假一天；没记录＝当天没上工）
+  const SEED_ATT = [
+    ["关欣宇","2026-12-15","出勤"],
+    ["和林杉","2026-12-15","出勤"],
+    ["贾同姣","2026-12-15","出勤"],
+    ["李昱莹","2026-12-15","出勤"],
+    ["倪晗冰","2026-12-15","出勤"],
+    ["秦嘉鑫","2026-12-15","出勤"],
+    ["任颖","2026-12-15","出勤"],
+    ["陶云霞","2026-12-15","请假半天"],
+    ["王海波","2026-12-15","出勤"],
+    ["夏鹏飞","2026-12-15","出勤"],
+    ["张建睿","2026-12-15","出勤"],
+    ["张素雅","2026-12-15","出勤"],
+    ["赵琳","2026-12-15","出勤"],
+    ["赵文菡","2026-12-15","出勤"],
+    ["赵惜菡","2026-12-15","出勤"],
+    ["郑敏敏","2026-12-15","出勤"],
+    ["钟玉婷","2026-12-15","出勤"],
+    ["周睿琪","2026-12-15","出勤"],
+    ["邹后萍","2026-12-15","出勤"],
+    ["左淑琪","2026-12-15","出勤"],
+    ["关欣宇","2026-12-16","出勤"],
+    ["和林杉","2026-12-16","出勤"],
+    ["贾同姣","2026-12-16","出勤"],
+    ["李昱莹","2026-12-16","出勤"],
+    ["倪晗冰","2026-12-16","出勤"],
+    ["秦嘉鑫","2026-12-16","出勤"],
+    ["任颖","2026-12-16","出勤"],
+    ["陶云霞","2026-12-16","出勤"],
+    ["王海波","2026-12-16","出勤"],
+    ["夏鹏飞","2026-12-16","出勤"],
+    ["张建睿","2026-12-16","出勤"],
+    ["张素雅","2026-12-16","出勤"],
+    ["赵琳","2026-12-16","出勤"],
+    ["赵文菡","2026-12-16","出勤"],
+    ["赵惜菡","2026-12-16","出勤"],
+    ["郑敏敏","2026-12-16","出勤"],
+    ["钟玉婷","2026-12-16","出勤"],
+    ["周睿琪","2026-12-16","出勤"],
+    ["邹后萍","2026-12-16","出勤"],
+    ["左淑琪","2026-12-16","出勤"],
+    ["关欣宇","2026-12-17","出勤"],
+    ["和林杉","2026-12-17","出勤"],
+    ["贾同姣","2026-12-17","出勤"],
+    ["李昱莹","2026-12-17","出勤"],
+    ["倪晗冰","2026-12-17","出勤"],
+    ["秦嘉鑫","2026-12-17","出勤"],
+    ["任颖","2026-12-17","出勤"],
+    ["陶云霞","2026-12-17","出勤"],
+    ["王海波","2026-12-17","出勤"],
+    ["夏鹏飞","2026-12-17","出勤"],
+    ["张建睿","2026-12-17","出勤"],
+    ["张素雅","2026-12-17","出勤"],
+    ["赵琳","2026-12-17","出勤"],
+    ["赵文菡","2026-12-17","出勤"],
+    ["赵惜菡","2026-12-17","出勤"],
+    ["郑敏敏","2026-12-17","出勤"],
+    ["钟玉婷","2026-12-17","出勤"],
+    ["周睿琪","2026-12-17","出勤"],
+    ["邹后萍","2026-12-17","出勤"],
+    ["左淑琪","2026-12-17","出勤"],
+    ["关欣宇","2026-12-18","出勤"],
+    ["和林杉","2026-12-18","出勤"],
+    ["贾同姣","2026-12-18","出勤"],
+    ["李昱莹","2026-12-18","出勤"],
+    ["倪晗冰","2026-12-18","出勤"],
+    ["秦嘉鑫","2026-12-18","出勤"],
+    ["任颖","2026-12-18","出勤"],
+    ["陶云霞","2026-12-18","出勤"],
+    ["王海波","2026-12-18","出勤"],
+    ["夏鹏飞","2026-12-18","出勤"],
+    ["张建睿","2026-12-18","出勤"],
+    ["张素雅","2026-12-18","出勤"],
+    ["赵琳","2026-12-18","出勤"],
+    ["赵文菡","2026-12-18","出勤"],
+    ["赵惜菡","2026-12-18","出勤"],
+    ["郑敏敏","2026-12-18","出勤"],
+    ["钟玉婷","2026-12-18","出勤"],
+    ["周睿琪","2026-12-18","出勤"],
+    ["邹后萍","2026-12-18","出勤"],
+    ["左淑琪","2026-12-18","出勤"],
+    ["关欣宇","2026-12-19","出勤"],
+    ["和林杉","2026-12-19","请假一天"],
+    ["贾同姣","2026-12-19","出勤"],
+    ["李昱莹","2026-12-19","出勤"],
+    ["倪晗冰","2026-12-19","出勤"],
+    ["秦嘉鑫","2026-12-19","出勤"],
+    ["任颖","2026-12-19","请假一天"],
+    ["陶云霞","2026-12-19","出勤"],
+    ["王海波","2026-12-19","出勤"],
+    ["夏鹏飞","2026-12-19","出勤"],
+    ["张建睿","2026-12-19","出勤"],
+    ["张素雅","2026-12-19","出勤"],
+    ["赵琳","2026-12-19","出勤"],
+    ["赵文菡","2026-12-19","出勤"],
+    ["赵惜菡","2026-12-19","出勤"],
+    ["郑敏敏","2026-12-19","请假一天"],
+    ["钟玉婷","2026-12-19","出勤"],
+    ["周睿琪","2026-12-19","出勤"],
+    ["邹后萍","2026-12-19","出勤"],
+    ["左淑琪","2026-12-19","出勤"],
+    ["关欣宇","2026-12-21","请假一天"],
+    ["和林杉","2026-12-21","出勤"],
+    ["贾同姣","2026-12-21","出勤"],
+    ["李昱莹","2026-12-21","出勤"],
+    ["倪晗冰","2026-12-21","出勤"],
+    ["秦嘉鑫","2026-12-21","出勤"],
+    ["任颖","2026-12-21","出勤"],
+    ["陶云霞","2026-12-21","请假一天"],
+    ["王海波","2026-12-21","出勤"],
+    ["夏鹏飞","2026-12-21","出勤"],
+    ["张建睿","2026-12-21","出勤"],
+    ["张素雅","2026-12-21","出勤"],
+    ["赵琳","2026-12-21","出勤"],
+    ["赵文菡","2026-12-21","出勤"],
+    ["赵惜菡","2026-12-21","出勤"],
+    ["郑敏敏","2026-12-21","请假一天"],
+    ["钟玉婷","2026-12-21","出勤"],
+    ["周睿琪","2026-12-21","出勤"],
+    ["邹后萍","2026-12-21","出勤"],
+    ["左淑琪","2026-12-21","出勤"],
+    ["关欣宇","2026-12-22","出勤"],
+    ["和林杉","2026-12-22","出勤"],
+    ["贾同姣","2026-12-22","出勤"],
+    ["李昱莹","2026-12-22","出勤"],
+    ["倪晗冰","2026-12-22","出勤"],
+    ["秦嘉鑫","2026-12-22","出勤"],
+    ["任颖","2026-12-22","出勤"],
+    ["陶云霞","2026-12-22","出勤"],
+    ["王海波","2026-12-22","出勤"],
+    ["夏鹏飞","2026-12-22","出勤"],
+    ["张建睿","2026-12-22","出勤"],
+    ["张素雅","2026-12-22","出勤"],
+    ["赵琳","2026-12-22","出勤"],
+    ["赵文菡","2026-12-22","出勤"],
+    ["赵惜菡","2026-12-22","出勤"],
+    ["郑敏敏","2026-12-22","出勤"],
+    ["钟玉婷","2026-12-22","出勤"],
+    ["周睿琪","2026-12-22","出勤"],
+    ["邹后萍","2026-12-22","出勤"],
+    ["左淑琪","2026-12-22","出勤"],
+    ["关欣宇","2026-12-23","出勤"],
+    ["和林杉","2026-12-23","出勤"],
+    ["贾同姣","2026-12-23","出勤"],
+    ["李昱莹","2026-12-23","出勤"],
+    ["倪晗冰","2026-12-23","出勤"],
+    ["秦嘉鑫","2026-12-23","出勤"],
+    ["任颖","2026-12-23","出勤"],
+    ["陶云霞","2026-12-23","出勤"],
+    ["王海波","2026-12-23","出勤"],
+    ["夏鹏飞","2026-12-23","出勤"],
+    ["张建睿","2026-12-23","出勤"],
+    ["张素雅","2026-12-23","出勤"],
+    ["赵琳","2026-12-23","出勤"],
+    ["赵文菡","2026-12-23","出勤"],
+    ["赵惜菡","2026-12-23","出勤"],
+    ["郑敏敏","2026-12-23","出勤"],
+    ["钟玉婷","2026-12-23","出勤"],
+    ["周睿琪","2026-12-23","出勤"],
+    ["邹后萍","2026-12-23","出勤"],
+    ["左淑琪","2026-12-23","出勤"],
+    ["关欣宇","2026-12-24","出勤"],
+    ["和林杉","2026-12-24","出勤"],
+    ["贾同姣","2026-12-24","请假一天"],
+    ["李昱莹","2026-12-24","请假一天"],
+    ["倪晗冰","2026-12-24","出勤"],
+    ["秦嘉鑫","2026-12-24","出勤"],
+    ["任颖","2026-12-24","出勤"],
+    ["陶云霞","2026-12-24","出勤"],
+    ["王海波","2026-12-24","出勤"],
+    ["夏鹏飞","2026-12-24","请假半天"],
+    ["张建睿","2026-12-24","出勤"],
+    ["张素雅","2026-12-24","出勤"],
+    ["赵琳","2026-12-24","出勤"],
+    ["赵文菡","2026-12-24","出勤"],
+    ["赵惜菡","2026-12-24","出勤"],
+    ["郑敏敏","2026-12-24","出勤"],
+    ["钟玉婷","2026-12-24","请假一天"],
+    ["周睿琪","2026-12-24","出勤"],
+    ["邹后萍","2026-12-24","出勤"],
+    ["左淑琪","2026-12-24","出勤"],
+    ["关欣宇","2026-12-25","出勤"],
+    ["和林杉","2026-12-25","出勤"],
+    ["贾同姣","2026-12-25","出勤"],
+    ["李昱莹","2026-12-25","出勤"],
+    ["倪晗冰","2026-12-25","出勤"],
+    ["秦嘉鑫","2026-12-25","出勤"],
+    ["任颖","2026-12-25","出勤"],
+    ["陶云霞","2026-12-25","出勤"],
+    ["王海波","2026-12-25","出勤"],
+    ["夏鹏飞","2026-12-25","出勤"],
+    ["张建睿","2026-12-25","出勤"],
+    ["张素雅","2026-12-25","出勤"],
+    ["赵琳","2026-12-25","出勤"],
+    ["赵文菡","2026-12-25","出勤"],
+    ["赵惜菡","2026-12-25","出勤"],
+    ["郑敏敏","2026-12-25","出勤"],
+    ["钟玉婷","2026-12-25","出勤"],
+    ["周睿琪","2026-12-25","出勤"],
+    ["邹后萍","2026-12-25","出勤"],
+    ["左淑琪","2026-12-25","出勤"]
   ];
   // 错因台账（12.17-12.21 质检标注核对表，仅保留在册 20 人；名单外人员属淘汰人员已剔除）
   // 每行：[日期, 姓名, 错误类别, 错误原文片段]
@@ -873,7 +1106,7 @@
     set(k, v){ try{ localStorage.setItem(k, v); }catch(e){ this.ok = false; memStore[k] = v; } },
     remove(k){ try{ localStorage.removeItem(k); }catch(e){ delete memStore[k]; } }
   };
-  const APP_VERSION = '2026.12.25.1419';
+  const APP_VERSION = '2026.12.25.1536';
   const TODAY = dstr(new Date());
   const daysBack = n => { const d = new Date(); d.setDate(d.getDate() - n); return dstr(d); };
   const fmt = s => String(s || '').slice(5); // YYYY-MM-DD -> MM-DD
@@ -927,9 +1160,16 @@
           ok: !!i.ok, type: String(i.type || ''), detail: String(i.detail || ''),
           note: String(i.note || ''), createdAt: i.createdAt || Date.now()
         }));
+      const att = (Array.isArray(d.att) ? d.att : [])
+        .filter(x => x && x.date && x.memberId && x.status)
+        .map(x => ({
+          id: x.id || uid(), date: String(x.date), memberId: x.memberId,
+          status: String(x.status), createdAt: x.createdAt || Date.now()
+        }));
       return {
         members,
         dailies,
+        att,
         inspections,
         cases: Array.isArray(d.cases) ? d.cases : [],
         trainings: Array.isArray(d.trainings) ? d.trainings : [],
@@ -939,7 +1179,7 @@
         seedVer: String(d.seedVer || '')
       };
     }catch(e){
-      return { members:[], dailies:[], inspections:[], cases:[], trainings:[], dismissed:{}, retired:[], cleared:false, seedVer:'' };
+      return { members:[], dailies:[], att:[], inspections:[], cases:[], trainings:[], dismissed:{}, retired:[], cleared:false, seedVer:'' };
     }
   }
   let db = readDB();
@@ -965,7 +1205,7 @@
     const r = e && e.reason;
     showFatal((r && (r.message || r)) || '未知错误');
   });
-  let ui = { view:'overview', memberId:null, days:7, errDays:7, errMember:'', errTab:'qc', qcDay:'', qcName:'', qcBoard:'', qcKind:'', qcQ:'', staffQ:'', staffLevel:'', staffBatch:'', staffRole:'', caseType:'', caseQ:'', growthId:null, boardBatch:'', boardRole:'', boardDays:'0', boardFail:false, prodDim:'batch' };
+  let ui = { view:'overview', memberId:null, days:7, errDays:7, errMember:'', errTab:'qc', qcDay:'', qcName:'', qcBoard:'', qcKind:'', qcQ:'', staffQ:'', staffLevel:'', staffBatch:'', staffRole:'', staffTeam:'', caseType:'', caseQ:'', growthId:null, boardBatch:'', boardRole:'', boardTeam:'', boardDays:'0', boardFail:false, prodDim:'batch', attTeam:'', attDays:14, attBatch:'' };
   function batchLabel(b){
     if(b === undefined || b === null) return '';
     const s = String(b).trim();
@@ -979,7 +1219,7 @@
   }
 
   // 产量种子版本：明细口径更新（重标包不计产量）后，老浏览器里的旧数据按新明细重建一次
-  const SEED_VER = 'sync-202612251419';
+  const SEED_VER = 'sync-202612251536';
   // 按共享表同步人员：以姓名为键复用原 id 与在职状态，新增人员补建
     function syncMembersNow(){
       const old = {};
@@ -1002,6 +1242,14 @@
         batchTotal: 0, batchPassed: 0, rework: 0, note: '', createdAt: now
       }));
   }
+    function seedAttNow(){
+    const byName = {};
+    db.members.forEach(m => { byName[m.name] = m.id; });
+    const now = Date.now();
+    db.att = SEED_ATT
+      .filter(a => byName[a[0]] && a[1] && a[2])
+      .map(a => ({ id: uid(), date: String(a[1]), memberId: byName[a[0]], status: String(a[2]), createdAt: now }));
+  }
   // 仅当本浏览器从未存过数据时，写入预置名单（用户主动清空过则不重播）
   function seedIfEmpty(){
     let raw = null;
@@ -1015,10 +1263,12 @@
       if(db.members.length && db.seedVer !== SEED_VER){
         syncMembersNow();
         if(SEED_DAILIES.length) seedDailiesNow();
+        if(SEED_ATT.length) seedAttNow();
         db.seedVer = SEED_VER;
         save();
         return true;
       }
+      if(!db.att.length && SEED_ATT.length){ seedAttNow(); save(); }
       return false;
     }
     db.members = SEED_MEMBERS.map(a => ({
@@ -1029,6 +1279,9 @@
     // 首次打开时把内置产量一并落地，保证任何设备都能立刻看到真实曲线
     if(!db.dailies.length && SEED_DAILIES.length){
       seedDailiesNow();
+    }
+    if(!db.att.length && SEED_ATT.length){
+      seedAttNow();
     }
     db.seedVer = SEED_VER;
     save();
@@ -1502,6 +1755,219 @@
     </div>`;
   }
 
+  /* ================= 视图：出勤看板 ================= */
+  const ATT_GOAL = 95;
+  function attDates(){
+    const all = Array.from(new Set(db.att.map(x => String(x.date))))
+      .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= TODAY).sort();
+    if(!all.length) return [];
+    if(ui.attDays > 0){
+      const s = daysBack(ui.attDays - 1);
+      return all.filter(d => d >= s);
+    }
+    return all;
+  }
+  function attData(){
+    const dates = attDates();
+    let ms = db.members.slice();
+    if(ui.attTeam) ms = ms.filter(m => String(m.team || '').trim() === ui.attTeam);
+    if(ui.attBatch) ms = ms.filter(m => String(m.batch || '').trim() === ui.attBatch);
+    const st = {}, out = {};
+    db.att.forEach(a => { st[a.memberId + '|' + String(a.date)] = String(a.status); });
+    db.dailies.forEach(x => { const k = x.memberId + '|' + String(x.date); out[k] = (out[k] || 0) + num(x.output, 0); });
+    const rows = ms.map(m => {
+      const arr = dates.map(d => st[m.id + '|' + d] || '');
+      const c = { ok:0, half:0, leave:0, none:0, zero:0 };
+      arr.forEach((s, i) => {
+        if(s === '出勤'){ c.ok++; if(!out[m.id + '|' + dates[i]]) c.zero++; }
+        else if(s === '请假半天') c.half++;
+        else if(s === '请假一天') c.leave++;
+        else c.none++;
+      });
+      const work = c.ok + c.half * 0.5;
+      return { m, arr, c, work, rate: dates.length ? work / dates.length * 100 : 0 };
+    });
+    const teamKey = m => { const t = String(m.team || '').trim(); return t || '\uffff'; };
+    rows.sort((a, b) => {
+      const ka = teamKey(a.m), kb = teamKey(b.m);
+      if(ka !== kb) return ka.localeCompare(kb, 'zh-Hans-CN');
+      const ba = String(a.m.batch || '').trim(), bb = String(b.m.batch || '').trim();
+      if(ba !== bb) return ba.localeCompare(bb, 'zh-Hans-CN', { numeric:true });
+      if(a.m.role !== b.m.role) return String(a.m.role || '').localeCompare(String(b.m.role || ''), 'zh-Hans-CN');
+      return b.work - a.work;
+    });
+    const dayStat = dates.map((d, i) => {
+      let ok = 0, half = 0, leave = 0, none = 0;
+      rows.forEach(r => {
+        const s = r.arr[i];
+        if(s === '出勤') ok++; else if(s === '请假半天') half++; else if(s === '请假一天') leave++; else none++;
+      });
+      const denom = rows.length;
+      return { d, ok, half, leave, none, denom, rate: denom ? (ok + half * 0.5) / denom * 100 : 0 };
+    });
+    return { dates, rows, dayStat, ms };
+  }
+  function viewAtt(){
+    if(!db.members.length){
+      return `<div class="empty"><div class="ico">☰</div><p>还没有人员，先在「数据录入与导入」里导入人员名单。</p></div>`;
+    }
+    if(!db.att.length){
+      return `<div class="empty"><div class="ico">☰</div><p>还没有出勤数据。等共享表「每日出勤」录入并同步后，这里会自动出现每日出勤与出勤率。</p>
+        <button class="btn ghost" data-act="nav" data-view="data">去数据维护</button></div>`;
+    }
+    const ad = attData();
+    const dates = ad.dates, rows = ad.rows, dayStat = ad.dayStat;
+    if(!dates.length){
+      return `<div class="empty"><p>这个时间窗口内没有出勤记录，换个天数范围看看。</p></div>`;
+    }
+    const teamOptions = Array.from(new Set(db.members.map(x => String(x.team || '').trim()).filter(Boolean)))
+      .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN'));
+    const batchOptions = Array.from(new Set(db.members.map(x => String(x.batch || '').trim()).filter(Boolean)))
+      .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN', { numeric:true }));
+    const totOk = rows.reduce((a, r) => a + r.c.ok, 0);
+    const totHalf = rows.reduce((a, r) => a + r.c.half, 0);
+    const totLeave = rows.reduce((a, r) => a + r.c.leave, 0);
+    const totNone = rows.reduce((a, r) => a + r.c.none, 0);
+    const totZero = rows.reduce((a, r) => a + r.c.zero, 0);
+    const totalWork = totOk + totHalf * 0.5;
+    const totalDenom = rows.length * dates.length;
+    const totalRate = totalDenom ? totalWork / totalDenom * 100 : 0;
+    const last = dayStat[dayStat.length - 1];
+    const rc = v => v >= ATT_GOAL ? '#15a05a' : v >= 85 ? '#d9820b' : '#d0342c';
+    const trend = dayStat.map(s => ({ label: fmt(s.d), value: +s.rate.toFixed(1) }));
+    const isWeekend = d => { const w = new Date(d + 'T00:00:00').getDay(); return w === 0 || w === 6; };
+    // 基地汇总（不受「基地」筛选影响，用于横向对比）
+    const baseGroups = {};
+    db.members.forEach(m => {
+      const t = String(m.team || '').trim() || '未设基地';
+      baseGroups[t] = baseGroups[t] || { n: 0, ok: 0, half: 0, leave: 0, none: 0 };
+      baseGroups[t].n++;
+      const r = rows.find(x => x.m.id === m.id);
+      if(r){ baseGroups[t].ok += r.c.ok; baseGroups[t].half += r.c.half; baseGroups[t].leave += r.c.leave; baseGroups[t].none += r.c.none; }
+    });
+    const baseRows = Object.keys(baseGroups).sort((a,b) => a.localeCompare(b, 'zh-Hans-CN')).map(t => {
+      const g = baseGroups[t];
+      const denom = g.n * dates.length, work = g.ok + g.half * 0.5;
+      return { t, g, denom, work, rate: denom ? work / denom * 100 : 0 };
+    });
+    const cellHtml = (s, d) => {
+      if(s === '出勤') return `<td class="att-cell att-o"><span class="att-ok">出</span></td>`;
+      if(s === '请假半天') return `<td class="att-cell att-h"><span class="att-half">半</span></td>`;
+      if(s === '请假一天') return `<td class="att-cell att-l"><span class="att-leave">假</span></td>`;
+      return `<td class="att-cell att-n"><span class="att-none">·</span></td>`;
+    };
+    const bodyParts = [];
+    let lastT = null;
+    rows.forEach(r => {
+      const t = String(r.m.team || '').trim() || '未设基地';
+      if(t !== lastT){
+        lastT = t;
+        const grp = rows.filter(x => (String(x.m.team || '').trim() || '未设基地') === t);
+        const gOk = grp.reduce((a, x) => a + x.c.ok, 0), gHalf = grp.reduce((a, x) => a + x.c.half, 0);
+        const gDenom = grp.length * dates.length;
+        const gRate = gDenom ? (gOk + gHalf * 0.5) / gDenom * 100 : 0;
+        bodyParts.push(`<tr class="grp"><td colspan="${dates.length + 6}">${esc(t)} · ${grp.length} 人 · 出勤率 ${gRate.toFixed(1)}%</td></tr>`);
+      }
+      bodyParts.push(`<tr>
+        <td class="att-name"><span class="who" data-act="open-member" data-id="${esc(r.m.id)}">${esc(r.m.name)}</span>
+          <span class="sub2">${esc(r.m.role || '作业员')} · ${esc(batchLabel(r.m.batch) || '—')}</span></td>
+        ${r.arr.map((s, i) => cellHtml(s, dates[i])).join('')}
+        <td class="cell sum">${r.c.ok || '—'}</td>
+        <td class="cell">${r.c.half || '—'}</td>
+        <td class="cell">${r.c.leave || '—'}</td>
+        <td class="cell">${r.c.none ? r.c.none : '—'}</td>
+        <td class="cell"><b style="color:${rc(r.rate)}">${r.rate.toFixed(1)}%</b></td>
+      </tr>`);
+    });
+    return `
+      <div class="kpis">
+        <div class="card kpi"><div class="k">最新一天出勤</div><div class="v">${last.ok}${last.half ? '<small>+' + last.half + '半</small>' : ''}<small>/ ${last.denom} 人</small></div><div class="f">${esc(fmt(last.d))} · 出勤率 <b style="color:${rc(last.rate)}">${last.rate.toFixed(1)}%</b></div></div>
+        <div class="card kpi"><div class="k">区间出勤率</div><div class="v" style="color:${rc(totalRate)}">${totalRate.toFixed(1)}<small>%</small></div><div class="f">${rows.length} 人 × ${dates.length} 天 · 目标 ${ATT_GOAL}%</div></div>
+        <div class="card kpi"><div class="k">出勤人天</div><div class="v">${totalWork.toFixed(totalWork % 1 ? 1 : 0)}<small>人天</small></div><div class="f">全勤 ${totOk} · 半天 ${totHalf}</div></div>
+        <div class="card kpi"><div class="k">请假人天</div><div class="v">${totLeave}<small>人天</small></div><div class="f">另有半天假 ${totHalf} 次</div></div>
+        <div class="card kpi${totNone ? ' alert' : ''}"><div class="k">未上工人天</div><div class="v">${totNone}<small>人天</small></div><div class="f">当天出勤表里没有记录</div></div>
+        <div class="card kpi"><div class="k">出勤但零产出</div><div class="v">${totZero}<small>人天</small></div><div class="f">人到了但当天产量为 0</div></div>
+      </div>
+      <div class="card mb16">
+        <div class="card-h"><h3>每日出勤率<span class="sub">出勤人天 / 应出勤人天，半天记 0.5</span></h3>
+          <span class="badge ${totalRate >= ATT_GOAL ? 'lv-A' : totalRate >= 85 ? 'lv-C' : 'lv-D'}">区间 ${totalRate.toFixed(1)}%</span></div>
+        <div class="card-b" style="padding:10px 12px 2px">${lineChart(trend, { unit:'%', color:'#2557d6', minMax:100, goal:ATT_GOAL, zone:true, showValues:true })}</div>
+        <div class="rate-sum">
+          <span><i class="dot ok"></i>最好 ${Math.max.apply(null, dayStat.map(s => s.rate)).toFixed(1)}%</span>
+          <span><i class="dot bad"></i>最差 ${Math.min.apply(null, dayStat.map(s => s.rate)).toFixed(1)}%</span>
+          <span><i class="dot mid"></i>未达 ${ATT_GOAL}% 共 ${dayStat.filter(s => s.rate < ATT_GOAL).length} 天 / ${dayStat.length} 天</span>
+          <span><i class="dot line"></i>虚线为目标 ${ATT_GOAL}%</span>
+        </div>
+        <div class="tscroll" style="max-height:330px"><table>
+          <thead><tr><th>日期</th><th class="num">应出勤</th><th class="num">出勤</th><th class="num">半天</th><th class="num">请假</th><th class="num">未上工</th><th>出勤率</th></tr></thead>
+          <tbody>${dayStat.map(s => `<tr>
+            <td class="nowrap num">${esc(fmt(s.d))}</td>
+            <td class="num">${s.denom}</td>
+            <td class="num" style="color:#15a05a;font-weight:600">${s.ok}</td>
+            <td class="num" style="color:#d9820b">${s.half || '—'}</td>
+            <td class="num" style="color:#7a869a">${s.leave || '—'}</td>
+            <td class="num" style="color:${s.none ? '#d0342c' : '#9aa3b6'}">${s.none || '—'}</td>
+            <td class="nowrap"><span class="prog ${s.rate >= ATT_GOAL ? '' : s.rate >= 85 ? 'warn' : 'bad'}" style="width:120px;vertical-align:middle"><i style="width:${Math.min(100, s.rate).toFixed(1)}%"></i></span>
+              <b style="margin-left:8px;color:${rc(s.rate)}">${s.rate.toFixed(1)}%</b></td>
+          </tr>`).join('')}</tbody>
+          <tfoot><tr>
+            <td class="nowrap"><b>合计 ${dates.length} 天</b></td>
+            <td class="num"><b>${totalDenom}</b></td>
+            <td class="num"><b>${totOk}</b></td><td class="num"><b>${totHalf}</b></td><td class="num"><b>${totLeave}</b></td><td class="num"><b>${totNone}</b></td>
+            <td class="nowrap"><b style="color:${rc(totalRate)}">${totalRate.toFixed(1)}%</b></td>
+          </tr></tfoot>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="filters">
+          <select data-act="att-team">
+            <option value="">全部基地</option>
+            ${teamOptions.map(t => `<option value="${esc(t)}" ${ui.attTeam === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+          </select>
+          <select data-act="att-batch">
+            <option value="">全部批次</option>
+            ${batchOptions.map(b => `<option value="${esc(b)}" ${ui.attBatch === b ? 'selected' : ''}>${esc(batchLabel(b))}</option>`).join('')}
+          </select>
+          <div class="seg">${[[0,'全部'],[7,'7天'],[14,'14天'],[30,'30天']].map(p =>
+            `<button data-act="att-days" data-n="${p[0]}" class="${ui.attDays === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
+          <div style="flex:1 1 40px"></div>
+          <span class="sub" style="font-size:12px;color:#9aa3b6">出＝出勤 · 半＝请假半天 · 假＝请假一天 · ·＝没上工</span>
+        </div>
+        <div class="mx-wrap">
+          <table class="mx">
+            <thead><tr>
+              <th class="c-name">姓名 / 岗位</th>
+              ${dates.map(d => `<th class="${isWeekend(d) ? 'wk' : ''}">${esc(fmt(d))}</th>`).join('')}
+              <th style="border-left:1px solid #e6ebf4">出勤</th><th>半天</th><th>请假</th><th>未上工</th><th>出勤率</th>
+            </tr></thead>
+            <tbody>${bodyParts.join('')}</tbody>
+            <tfoot><tr>
+              <td class="c-name">每日出勤</td>
+              ${dayStat.map(s => `<td class="cell" title="${esc(s.d)}：应出勤 ${s.denom} 人，出勤 ${s.ok} 人，半天 ${s.half}，请假 ${s.leave}">${s.ok}${s.half ? '<i class="rwm">+' + s.half + '半</i>' : ''}</td>`).join('')}
+              <td class="cell">${totOk}</td><td class="cell">${totHalf || '—'}</td><td class="cell">${totLeave || '—'}</td><td class="cell">${totNone || '—'}</td>
+              <td class="cell"><b style="color:${rc(totalRate)}">${totalRate.toFixed(1)}%</b></td>
+            </tr></tfoot>
+          </table>
+        </div>
+        <div class="note" style="padding:11px 16px">
+          出勤率 = 出勤人天 / 应出勤人天（<b>出勤 = 1</b>，<b>请假半天 = 0.5</b>，<b>请假一天 = 0</b>，<b>当天没有记录 = 没上工</b>）。
+          列入统计的是出勤表里出现过的日期，周末与休息日不会凭空算成缺勤。点姓名进个人成长档案。
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>各基地出勤对比<span class="sub">不受上方基地筛选影响，始终对比全部</span></h3></div>
+        <div class="tscroll"><table>
+          <thead><tr><th>基地</th><th class="num">在册</th><th class="num">出勤人天</th><th class="num">应出勤人天</th><th class="num">请假人天</th><th class="num">未上工</th><th>出勤率</th></tr></thead>
+          <tbody>${baseRows.map(b => `<tr>
+            <td>${esc(b.t)}</td><td class="num">${b.g.n}</td><td class="num">${b.work.toFixed(b.work % 1 ? 1 : 0)}</td>
+            <td class="num">${b.denom}</td><td class="num">${b.g.leave}</td><td class="num">${b.g.none || '—'}</td>
+            <td><span class="prog ${b.rate >= ATT_GOAL ? '' : b.rate >= 85 ? 'warn' : 'bad'}" style="width:110px;vertical-align:middle"><i style="width:${Math.min(100, b.rate).toFixed(1)}%"></i></span>
+              <b style="margin-left:8px;color:${rc(b.rate)}">${b.rate.toFixed(1)}%</b></td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </div>`;
+  }
+
   /* ================= 视图：每日产量看板（人 × 日期矩阵） ================= */
   // 产量合格线：质检 < 4 条不合格，标注 < 3 条不合格（当天该项有作业才算）
   const QUIZ_MIN = 4;
@@ -1561,6 +2027,7 @@
     let ms = db.members.slice();
     if(ui.boardBatch) ms = ms.filter(m => String(m.batch || '').trim() === ui.boardBatch);
     if(ui.boardRole) ms = ms.filter(m => String(m.role || '').trim() === ui.boardRole);
+    if(ui.boardTeam) ms = ms.filter(m => String(m.team || '').trim() === ui.boardTeam);
     const bkey = m => { const b = String(m.batch || '').trim(); return b || '\uffff'; };
     let rows = ms.map(m => {
       const arr = dates.map(d => cells[m.id + '|' + d] || 0);
@@ -1636,6 +2103,8 @@
     const batchOptions = Array.from(new Set(db.members.map(x => String(x.batch || '').trim()).filter(Boolean)))
       .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN', { numeric:true }));
     const roleOptions = Array.from(new Set(db.members.map(x => String(x.role || '').trim()).filter(Boolean)))
+      .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN'));
+    const teamOptions = Array.from(new Set(db.members.map(x => String(x.team || '').trim()).filter(Boolean)))
       .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN'));
     const workerCount = rows.filter(r => r.total > 0).length;
     const avgPerPerson = workerCount ? Math.round(grand / workerCount) : 0;
@@ -1738,6 +2207,10 @@
       })()}
       <div class="card">
         <div class="filters">
+          <select data-act="board-team">
+            <option value="">全部基地</option>
+            ${teamOptions.map(t => `<option value="${esc(t)}" ${ui.boardTeam === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+          </select>
           <select data-act="board-batch">
             <option value="">全部批次</option>
             ${batchOptions.map(b => `<option value="${esc(b)}" ${ui.boardBatch === b ? 'selected' : ''}>${esc(batchLabel(b))}</option>`).join('')}
@@ -1788,6 +2261,7 @@
     if(ui.staffLevel) rows = rows.filter(r => r.s.level === ui.staffLevel);
     if(ui.staffBatch) rows = rows.filter(r => String(r.m.batch || '').trim() === ui.staffBatch);
     if(ui.staffRole) rows = rows.filter(r => String(r.m.role || '').trim() === ui.staffRole);
+    if(ui.staffTeam) rows = rows.filter(r => String(r.m.team || '').trim() === ui.staffTeam);
     rows.sort((a,b) => {
       const ra = a.s.rate === null ? -1 : a.s.rate;
       const rb = b.s.rate === null ? -1 : b.s.rate;
@@ -1839,6 +2313,12 @@
           <select data-act="staff-level">
             <option value="">全部等级</option>
             ${['A','B','C','D','—'].map(l => `<option value="${l}" ${ui.staffLevel === l ? 'selected' : ''}>${l === '—' ? '无数据' : l + ' 级'}</option>`).join('')}
+          </select>
+          <select data-act="staff-team">
+            <option value="">全部基地</option>
+            ${Array.from(new Set(db.members.map(x => String(x.team || '').trim()).filter(Boolean)))
+              .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN'))
+              .map(t => `<option value="${esc(t)}" ${ui.staffTeam === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
           </select>
           <select data-act="staff-batch">
             <option value="">全部批次</option>
@@ -2338,6 +2818,7 @@
     overview:['总览驾驶舱', '今日与近 7 日的项目质量概况'],
     staff:['人员质量监控', '按人查看作业量、抽检量、错误率与等级'],
     output:['每日产量看板', '每人每天的产量明细，横向看节奏、纵向看个人'],
+    att:['出勤看板', '按基地看每天谁在岗、谁请假、谁没上工'],
     errors:['质量板块 · 错因分析', '按板块、性质、人分类看清错因占比'],
     alerts:['质量预警', '自动识别的异常人员与项目风险'],
     cases:['错误案例库', '沉淀典型错误，供员工自查学习'],
@@ -2367,7 +2848,7 @@
     Array.from(document.querySelectorAll('#nav button')).forEach(b => {
       b.classList.toggle('active', b.dataset.view === v || (v === 'growth' && b.dataset.view === 'staff'));
     });
-    const map = { overview:viewOverview, staff:viewStaff, output:viewOutput, errors:viewErrors, alerts:viewAlerts, cases:viewCases, growth:viewGrowth, data:viewData };
+    const map = { overview:viewOverview, staff:viewStaff, output:viewOutput, att:viewAtt, errors:viewErrors, alerts:viewAlerts, cases:viewCases, growth:viewGrowth, data:viewData };
     $('#view').innerHTML = (map[v] || viewOverview)();
 
     // 侧栏计数
@@ -3141,6 +3622,7 @@
         ui.view = el.dataset.view; if(ui.view === 'growth' && !ui.growthId) ui.growthId = null; render(); break;
       case 'range': ui.days = parseInt(el.dataset.n, 10); render(); break;
       case 'board-days': ui.boardDays = parseInt(el.dataset.n, 10); render(); break;
+      case 'att-days': ui.attDays = parseInt(el.dataset.n, 10); render(); break;
       case 'board-fail': ui.boardFail = !ui.boardFail; render(); break;
       case 'prod-dim': ui.prodDim = el.dataset.d === 'role' ? 'role' : 'batch'; render(); break;
       case 'board-export': exportBoardCSV(); break;
@@ -3206,6 +3688,10 @@
     if(el.dataset && el.dataset.act === 'staff-level'){ ui.staffLevel = el.value; render(); }
     if(el.dataset && el.dataset.act === 'board-batch'){ ui.boardBatch = el.value; render(); }
     if(el.dataset && el.dataset.act === 'board-role'){ ui.boardRole = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'board-team'){ ui.boardTeam = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'staff-team'){ ui.staffTeam = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'att-team'){ ui.attTeam = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'att-batch'){ ui.attBatch = el.value; render(); }
     if(el.dataset && el.dataset.act === 'staff-role'){ ui.staffRole = el.value; render(); }
     if(el.dataset && el.dataset.act === 'staff-batch'){ ui.staffBatch = el.value; render(); }
     if(el.dataset && el.dataset.act === 'err-member'){ ui.errMember = el.value; render(); }
