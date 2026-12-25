@@ -350,7 +350,7 @@
     <div class="side-foot">
       <span id="verTag">v2026.12.25.7</span> · SZH 质量管理平台<br>
       <span id="modeTag">只读浏览</span><br>
-      数据源 · 团队共享表<br>同步 12-25 15:44</div>
+      数据源 · 团队共享表<br>同步 12-25 15:50</div>
   </aside>
 
   <div class="main">
@@ -1106,7 +1106,7 @@
     set(k, v){ try{ localStorage.setItem(k, v); }catch(e){ this.ok = false; memStore[k] = v; } },
     remove(k){ try{ localStorage.removeItem(k); }catch(e){ delete memStore[k]; } }
   };
-  const APP_VERSION = '2026.12.25.1544';
+  const APP_VERSION = '2026.12.25.1550';
   const TODAY = dstr(new Date());
   const daysBack = n => { const d = new Date(); d.setDate(d.getDate() - n); return dstr(d); };
   const fmt = s => String(s || '').slice(5); // YYYY-MM-DD -> MM-DD
@@ -1219,7 +1219,7 @@
   }
 
   // 产量种子版本：明细口径更新（重标包不计产量）后，老浏览器里的旧数据按新明细重建一次
-  const SEED_VER = 'sync-202612251544';
+  const SEED_VER = 'sync-202612251550';
   // 按共享表同步人员：以姓名为键复用原 id 与在职状态，新增人员补建
     function syncMembersNow(){
       const old = {};
@@ -2827,7 +2827,11 @@
     data:['数据录入与导入', '录入日报与抽检，批量导入导出数据']
   };
 
-  function render(){
+  function render(opt){
+    opt = opt || {};
+    // 记住当前滚动位置：筛选、保存这类重绘保持原地，只有切换板块/打开详情才回到顶部
+    const keepY = typeof opt.keepY === 'number' ? opt.keepY
+      : (window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0);
     const v = ui.view;
     const adm = isAdmin();
     const sub = isSub();
@@ -2860,10 +2864,21 @@
     $('#navStaff').textContent = db.members.filter(m => m.active !== false).length;
     $('#navCase').textContent = db.cases.length;
     // 产量柱图若因日期多而横向滚动，默认停到最右（最近的日期）
-    Array.from(document.querySelectorAll('.sb-body')).forEach(b => { b.scrollLeft = b.scrollWidth; });
-    window.scrollTo(0, 0);
+    const bars = Array.from(document.querySelectorAll('.sb-body'));
+    const barX = bars.map(b => b.scrollLeft);
+    bars.forEach((b, i) => { b.scrollLeft = opt.forceBarsRight ? b.scrollWidth : (barX[i] || b.scrollWidth); });
+    if(opt.top) window.scrollTo(0, 0);
+    else if(keepY > 0){
+      window.scrollTo(0, keepY);
+      // 重绘后布局刚变，下一帧再兜一次，避免被浏览器拉回顶部
+      if(typeof requestAnimationFrame === 'function'){
+        requestAnimationFrame(() => {
+          if(Math.abs((window.pageYOffset || 0) - keepY) > 6) window.scrollTo(0, keepY);
+        });
+      }
+    }
   }
-  const go = v => { ui.view = v; render(); };
+  const go = (v, opt) => { ui.view = v; render(Object.assign({ top: true }, opt || {})); };
 
   /* ================= 弹窗表单 ================= */
   function openSheet(title, sub, body, footHtml){
@@ -3620,7 +3635,7 @@
       case 'admin-logout': setAdmin(false); render(); toast('已退出，当前为只读浏览'); break;
       case 'nav':
         if(!isAdmin() && el.dataset.view === 'data'){ toast('只读浏览模式：数据维护仅管理员可用'); break; }
-        ui.view = el.dataset.view; if(ui.view === 'growth' && !ui.growthId) ui.growthId = null; render(); break;
+        ui.view = el.dataset.view; if(ui.view === 'growth' && !ui.growthId) ui.growthId = null; render({ top: true, forceBarsRight: true }); break;
       case 'range': ui.days = parseInt(el.dataset.n, 10); render(); break;
       case 'board-days': ui.boardDays = parseInt(el.dataset.n, 10); render(); break;
       case 'att-days': ui.attDays = parseInt(el.dataset.n, 10); render(); break;
@@ -3630,7 +3645,7 @@
       case 'err-range': ui.errDays = parseInt(el.dataset.n, 10); render(); break;
       case 'err-tab': ui.errTab = el.dataset.t === 'insp' ? 'insp' : 'qc'; render(); break;
       case 'qc-reset': ui.qcDay = ''; ui.qcName = ''; ui.qcBoard = ''; ui.qcKind = ''; ui.qcQ = ''; render(); break;
-      case 'open-member': ui.growthId = id; ui.view = 'growth'; render(); break;
+      case 'open-member': ui.growthId = id; ui.view = 'growth'; render({ top: true }); break;
       case 'add-daily': openDailyForm(); break;
       case 'add-inspect': openInspectForm(); break;
       case 'add-member': openMemberForm(null); break;
