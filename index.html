@@ -152,7 +152,7 @@
   .alert-item{display:flex; gap:12px; padding:13px 16px; border-bottom:1px solid var(--line); align-items:flex-start}
   .alert-item:last-child{border-bottom:none}
   .alert-lv{width:4px; align-self:stretch; border-radius:3px; flex:0 0 auto}
-  .lvl-red{background:var(--bad)} .lvl-orange{background:#ef8f26} .lvl-yellow{background:#e8b431} .lvl-project{background:var(--purple)}
+  .lvl-red{background:var(--bad)} .lvl-orange{background:#ef8f26} .lvl-yellow{background:#e8b431} .lvl-project{background:var(--purple)} .lvl-quota{background:#0d95a8}
   .alert-main{flex:1; min-width:0}
   .alert-main .t{font-weight:600; font-size:13.5px}
   .alert-main .d{font-size:12.5px; color:var(--ink2); margin-top:2px}
@@ -161,6 +161,7 @@
   .tag-orange{background:#fdf0e2; color:#c06a08}
   .tag-yellow{background:#fdf8e3; color:#a3810a}
   .tag-project{background:#f2eeff; color:#5b34cc}
+  .tag-quota{background:#e6f7f9; color:#0d7b8a}
   /* 条形图 */
   .bars{display:flex; flex-direction:column; gap:9px}
   .bar-row{display:grid; grid-template-columns:96px 1fr 52px; align-items:center; gap:10px}
@@ -351,7 +352,7 @@
     <div class="side-foot">
       <span id="verTag">v2026.12.25.7</span> · SZH 质量管理平台<br>
       <span id="modeTag">只读浏览</span><br>
-      数据源 · 团队共享表<br>同步 12-28 13:03</div>
+      数据源 · 团队共享表<br>同步 12-28 13:39</div>
   </aside>
 
   <div class="main">
@@ -1139,7 +1140,7 @@
     ["2026-12-23",3,21.5,700.625,16,7,16,1680,9100,10780,2725.31,430,137.1873913,331.5082609,0,1,0.9285,"0.00%",23,1,""],
     ["2026-12-24",2,26,460.7142857,13.5,7,21,1680,7475,9155,2725.31,520,158.3078049,288.277561,0,1,0.9285,"75%",23,1,""],
     ["2026-12-25",2,23,288.2051282,16,6,39,1680,9100,10780,2725.31,460,144.7868182,345.2131818,0,1,0.9285,"93.75%",23,1,""],
-    ["2026-12-26",0,0,482.3809524,15,6,21,1680,8450,10130,2725.31,0,129.7766667,352.6042857,0,1,0.9285,"100%",23,1,""]
+    ["2026-12-26",0,10,491.9047619,15,6,21,1680,8450,10130,2725.31,200,139.3004762,343.0804762,0,1,0.9285,"100%",23,1,""]
   ];
   const TYPE_COLOR = {
     '内容遗漏':'#2557d6','内容错误':'#d0342c','描述不完整':'#e08a1e','标签错误':'#7c4dff',
@@ -1159,9 +1160,34 @@
     set(k, v){ try{ localStorage.setItem(k, v); }catch(e){ this.ok = false; memStore[k] = v; } },
     remove(k){ try{ localStorage.removeItem(k); }catch(e){ delete memStore[k]; } }
   };
-  const APP_VERSION = '2026.12.28.1303';
+  const APP_VERSION = '2026.12.28.1339';
   const TODAY = dstr(new Date());
   const daysBack = n => { const d = new Date(); d.setDate(d.getDate() - n); return dstr(d); };
+
+  /* ================= 班次 · 日定额 · 岗位变更 ================= */
+  // 班次：标注 09:00–18:00，质检 10:00–19:00（未登记的岗位按标注班次算）
+  const SHIFTS = { '标注':{ start:'09:00', end:'18:00' }, '质检':{ start:'10:00', end:'19:00' } };
+  const DEFAULT_SHIFT = { start:'09:00', end:'18:00' };
+  // 每人每天的产量定额（正式产量，条）；改这里即可调整口径
+  const QUOTA = { '标注':3, '质检':4 };
+  const QUOTA_DEFAULT = 3;
+  const QUOTA_WARN_MIN = 60;   // 下班前多少分钟开始提醒
+  // 岗位变更：从 date 当天起按 to 岗位算班次与定额，date 之前按 from 算（历史不被覆盖）
+  const ROLE_CHANGES = [
+    { name:'关欣宇', date:'2026-12-26', from:'标注', to:'质检' },
+    { name:'倪晗冰', date:'2026-12-26', from:'标注', to:'质检' }
+  ];
+  function roleOn(m, date){
+    if(!m) return '';
+    const d = String(date || TODAY);
+    const rc = ROLE_CHANGES.find(r => r.name === m.name);
+    if(rc) return d >= rc.date ? rc.to : rc.from;
+    return String(m.role || '');
+  }
+  const shiftOf = role => SHIFTS[role] || DEFAULT_SHIFT;
+  const quotaOf = role => (typeof QUOTA[role] === 'number' ? QUOTA[role] : QUOTA_DEFAULT);
+  const hhmm2min = s => { const p = String(s || '00:00').split(':'); return num(p[0],0) * 60 + num(p[1],0); };
+  const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
   const fmt = s => String(s || '').slice(5); // YYYY-MM-DD -> MM-DD
   const pct = v => v === null || v === undefined ? '—' : v.toFixed(1) + '%';
 
@@ -1276,7 +1302,7 @@
   }
 
   // 产量种子版本：明细口径更新（重标包不计产量）后，老浏览器里的旧数据按新明细重建一次
-  const SEED_VER = 'sync-202612281303';
+  const SEED_VER = 'sync-202612281339';
   // 按共享表同步人员：以姓名为键复用原 id 与在职状态，新增人员补建
     function syncMembersNow(){
       const old = {};
@@ -1522,6 +1548,28 @@
         }
       }
     }
+    // 临下班产量预警：进入「下班前 60 分钟」窗口后，当日正式产量未达本岗定额的在岗人员
+    const nm = nowMin();
+    active.forEach(m => {
+      const role = roleOn(m, TODAY);
+      const sh = shiftOf(role);
+      const endM = hhmm2min(sh.end), fromM = endM - QUOTA_WARN_MIN;
+      if(nm < fromM || nm >= endM) return;                       // 只在班次最后 1 小时内提醒
+      const att = db.att.find(a => a.memberId === m.id && a.date === TODAY);
+      const prod = db.dailies.filter(x => x.memberId === m.id && x.date === TODAY)
+        .reduce((s, x) => s + num(x.output, 0), 0);
+      if(att && !/^出勤/.test(String(att.status || ''))) return;  // 请假的人不做产量要求
+      if(!att && prod <= 0) return;                              // 今天没出勤也没产量，视为未上班
+      const quota = quotaOf(role);
+      if(prod >= quota) return;
+      list.push({
+        key: `q|${m.id}|${TODAY}|${quota}`,
+        level: 'quota', memberId: m.id, name: m.name,
+        title: `临下班未达产量定额（${role}）`,
+        detail: `${sh.start}–${sh.end} 班 · 距下班 ${endM - nm} 分钟，今日正式产量 ${prod} / 定额 ${quota} 条，还差 ${quota - prod} 条`,
+        date: TODAY, rank: -1
+      });
+    });
     return list.filter(a => !db.dismissed[a.key]).sort((a,b) => a.rank - b.rank || String(b.date).localeCompare(String(a.date)));
   }
 
@@ -1721,7 +1769,7 @@
       dayKeys.push(dk);
     }
     const batchNames = Array.from(new Set(db.dailies.map(x => batchOfMember(x.memberId)))).sort();
-    const roleOf = x => String((mOf(x.memberId) || {}).role || '作业员');
+    const roleOf = x => roleOn(mOf(x.memberId), x.date) || '作业员';
     const ROLE_COLORS = { '标注':'#2557d6', '质检':'#e08a1e' };
     const roleColor = r => ROLE_COLORS[r] || '#7f8ea3';
     const groupKey = x => ui.prodDim === 'role' ? roleOf(x) : batchOfMember(x.memberId);
@@ -1831,7 +1879,7 @@
   }
 
   function alertRow(a){
-    const tag = { red:'严重', orange:'橙色', yellow:'黄色', project:'项目' }[a.level] || '';
+    const tag = { red:'严重', orange:'橙色', yellow:'黄色', project:'项目', quota:'产量' }[a.level] || '';
     return `<div class="alert-item">
       <div class="alert-lv lvl-${a.level}"></div>
       <div class="alert-main">
@@ -1961,7 +2009,7 @@
       }
       bodyParts.push(`<tr>
         <td class="att-name"><span class="who" data-act="open-member" data-id="${esc(r.m.id)}">${esc(r.m.name)}</span>
-          <span class="sub2">${esc(r.m.role || '作业员')} · ${esc(batchLabel(r.m.batch) || '—')}</span></td>
+          <span class="sub2">${esc(roleOn(r.m) || '作业员')} · ${esc(batchLabel(r.m.batch) || '—')}</span></td>
         ${r.arr.map((s, i) => cellHtml(s, dates[i])).join('')}
         <td class="cell sum">${r.c.ok || '—'}</td>
         <td class="cell">${r.c.half || '—'}</td>
@@ -2161,7 +2209,7 @@
       const v = num(x.qcCount, -1), t = num(x.tagCount, -1);
       if(v >= 0 && t >= 0) return v;
       const mm = db.members.find(y => y.id === x.memberId);
-      return /质检/.test(String(mm ? mm.role : '')) ? num(x.output, 0) : 0;
+      return /质检/.test(roleOn(mm, x.date)) ? num(x.output, 0) : 0;
     };
     const tagOfX = x => {
       const v = num(x.qcCount, -1), t = num(x.tagCount, -1);
@@ -2267,7 +2315,7 @@
     const rowHtml = r => `<tr>
         <td class="c-name">
           <span class="who" data-act="open-member" data-id="${esc(r.m.id)}">${esc(r.m.name)}</span>
-          <span class="sub2">${esc(batchLabel(r.m.batch) || '—')} · ${esc(r.m.role || '作业员')}</span>
+          <span class="sub2">${esc(batchLabel(r.m.batch) || '—')} · ${esc(roleOn(r.m) || '作业员')}</span>
         </td>
         ${r.arr.map((v, i) => {
           const rw = r.rwArr[i] || 0;
@@ -2415,7 +2463,7 @@
     }
     if(ui.staffLevel) rows = rows.filter(r => r.s.level === ui.staffLevel);
     if(ui.staffBatch) rows = rows.filter(r => String(r.m.batch || '').trim() === ui.staffBatch);
-    if(ui.staffRole) rows = rows.filter(r => String(r.m.role || '').trim() === ui.staffRole);
+    if(ui.staffRole) rows = rows.filter(r => String(roleOn(r.m) || '').trim() === ui.staffRole);
     if(ui.staffTeam) rows = rows.filter(r => String(r.m.team || '').trim() === ui.staffTeam);
     rows.sort((a,b) => {
       const ra = a.s.rate === null ? -1 : a.s.rate;
@@ -2517,7 +2565,7 @@
           <div class="avatar">${esc((m.name || '?').slice(0,1))}</div>
           <div>
             <div class="pn">${esc(m.name)} ${m.active === false ? '<span class="pill">已离职</span>' : ''}</div>
-            <div class="pm">${esc(m.team || '未分组')}${batchLabel(m.batch) ? ' · ' + esc(batchLabel(m.batch)) : ''} · ${esc(m.role || '作业员')} · 入职 ${esc(m.joinDate || '—')}</div>
+            <div class="pm">${esc(m.team || '未分组')}${batchLabel(m.batch) ? ' · ' + esc(batchLabel(m.batch)) : ''} · ${esc(roleOn(m) || '作业员')} · 入职 ${esc(m.joinDate || '—')}</div>
           </div>
           <div class="profile-stats">
             <div><div class="k">近 30 天作业量</div><div class="v">${s.output}</div></div>
@@ -2835,6 +2883,7 @@
   function viewAlerts(){
     const alerts = computeAlerts();
     const groups = [
+      { level:'quota', title:'临下班产量预警 · 下班前 60 分钟未达定额' },
       { level:'red', title:'红色预警 · 质量严重下滑' },
       { level:'orange', title:'橙色预警 · 连续不合格 / 持续下降' },
       { level:'yellow', title:'黄色预警 · 单次不合格 / 同类错误重复' },
@@ -2844,6 +2893,11 @@
       <div class="note mb16">
         预警规则：单次抽检错误率 ≥ 30% 触发黄色；连续两次 ≥ 25%、或连续 3 次上升且最近 ≥ 15% 触发橙色；
         单次 ≥ 45% 或连续 3 次 ≥ 35% 触发红色；当日题包通过率 &lt; 80% 触发项目预警。处理完点击「标记已处理」即可归档。
+        <br>
+        <b>产量预警：</b>标注班 ${SHIFTS['标注'].start}–${SHIFTS['标注'].end}、日定额 ${QUOTA['标注']} 条；
+        质检班 ${SHIFTS['质检'].start}–${SHIFTS['质检'].end}、日定额 ${QUOTA['质检']} 条。
+        进入下班前 60 分钟后，当天正式产量未达标的人会自动出现在最上面；请假（含请假半天）当天不提醒。
+        岗位变更自 2026-12-26 起生效：${ROLE_CHANGES.map(r => esc(r.name) + ' 由' + esc(r.from) + '转' + esc(r.to)).join('、')}。
       </div>
       ${alerts.length ? groups.map(g => {
         const items = alerts.filter(a => a.level === g.level);
@@ -3906,15 +3960,35 @@
   render();
   checkNewVersion();
 
+  /* 预警实时性：每分钟检测预警集合是否变化，只在变化时重绘（保持滚动位置）；
+     数据源每小时发布一次，开着页面也会每 5 分钟提示「有新版本可刷新」 */
+  let lastAlertSig = null;
+  function refreshAlertsIfChanged(){
+    const sig = computeAlerts().map(a => a.key).join('|');
+    if(lastAlertSig === null){ lastAlertSig = sig; return; }
+    if(sig === lastAlertSig) return;
+    lastAlertSig = sig;
+    if(ui.view === 'overview' || ui.view === 'alerts') render();
+    else{
+      const na = computeAlerts().filter(a => a.memberId).length;
+      if($('#navAlert')){ $('#navAlert').textContent = na; $('#navAlert').style.display = na ? '' : 'none'; }
+    }
+  }
+  refreshAlertsIfChanged();
+  setInterval(refreshAlertsIfChanged, 60000);
+  setInterval(checkNewVersion, 300000);
+
   /* 旧缓存自检：若线上已有更新版本，顶部提示一键刷新，避免看到的是旧页面 */
   async function checkNewVersion(){
     if(location.protocol === 'file:') return;
+    if(document.getElementById('verBar')) return;
     try{
       const res = await fetch(location.pathname + '?_v=' + Date.now(), {cache:'no-store'});
       const txt = await res.text();
       const m = txt.match(/APP_VERSION\s*=\s*'([^']+)'/);
       if(!m || m[1] === APP_VERSION) return;
       const bar = document.createElement('div');
+      bar.id = 'verBar';
       bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;background:#2557d6;color:#fff;' +
         'padding:9px 16px;font-size:13px;display:flex;align-items:center;gap:12px;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.2)';
       bar.innerHTML = '<span>你看到的是旧缓存页面（v' + esc(APP_VERSION) + '），线上已是 v' + esc(m[1]) + '</span>' +
