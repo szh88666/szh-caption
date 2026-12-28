@@ -205,6 +205,21 @@
   /* 筛选栏 */
   .filters{display:flex; gap:9px; align-items:center; flex-wrap:wrap; padding:13px 16px; border-bottom:1px solid var(--line)}
   .filters .sp{flex:1 1 180px; min-width:150px}
+  /* 全局日期区间筛选 */
+  .daterange{display:flex; gap:9px; align-items:center; flex-wrap:wrap; padding:10px 14px; margin-bottom:14px;
+    background:#fff; border:1px solid var(--line); border-radius:13px; box-shadow:var(--shadow)}
+  .daterange.on{border-color:#bfd0f7; background:#fbfcff}
+  .daterange .lb{font-size:12.5px; color:var(--ink2); font-weight:600; letter-spacing:.3px}
+  .daterange input[type=date]{width:auto; min-width:144px; padding:6px 10px; font-size:12.5px; border-radius:8px}
+  .daterange .sep{color:var(--ink3); font-size:12.5px}
+  .daterange .cur{font-size:12px; color:var(--primary); background:#eef3ff; border-radius:8px; padding:5px 10px; font-weight:600}
+  .daterange .hint{font-size:11.5px; color:var(--ink3); line-height:1.5}
+  /* 区间求和 */
+  .sumgrid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 18px}
+  .sumgrid > div{min-width:0}
+  .sumgrid .sk{font-size:11.5px; color:var(--ink3)}
+  .sumgrid .sv{font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.25}
+  .sumgrid .sf{font-size:11.5px; color:var(--ink2); margin-top:2px}
   input,select,textarea{
     font:inherit; font-size:13.5px; padding:8px 11px; border:1px solid var(--line); border-radius:9px; background:#fff;
     color:var(--ink); outline:none; transition:border-color .14s, box-shadow .14s; width:100%;
@@ -307,6 +322,7 @@
   /* 响应式 */
   @media (max-width:1080px){
     .grid-2,.grid-3{grid-template-columns:1fr}
+    .sumgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media (max-width:860px){
     .app{flex-direction:column}
@@ -352,7 +368,7 @@
     <div class="side-foot">
       <span id="verTag">v2026.12.25.7</span> · SZH 质量管理平台<br>
       <span id="modeTag">只读浏览</span><br>
-      数据源 · 团队共享表<br>同步 12-28 13:39</div>
+      数据源 · 团队共享表<br>同步 12-28 15:21</div>
   </aside>
 
   <div class="main">
@@ -1160,9 +1176,89 @@
     set(k, v){ try{ localStorage.setItem(k, v); }catch(e){ this.ok = false; memStore[k] = v; } },
     remove(k){ try{ localStorage.removeItem(k); }catch(e){ delete memStore[k]; } }
   };
-  const APP_VERSION = '2026.12.28.1339';
+  const APP_VERSION = '2026.12.28.1521';
   const TODAY = dstr(new Date());
   const daysBack = n => { const d = new Date(); d.setDate(d.getDate() - n); return dstr(d); };
+
+  /* ================= 全局日期区间（任意起止日期 · 区间求和） ================= */
+  const daysBetween = (a, b) => {
+    if(!a || !b) return 0;
+    const A = new Date(a + 'T00:00:00'), B = new Date(b + 'T00:00:00');
+    return Math.round((B - A) / 86400000) + 1;
+  };
+  // 全库最早有数据的那天（「区间只填结束日期」时用来补开始日期）
+  function earliestDate(){
+    let e = '';
+    ['dailies', 'inspections', 'att', 'ops'].forEach(k => {
+      (db[k] || []).forEach(x => {
+        const d = String(x.date || '');
+        if(/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= TODAY && (!e || d < e)) e = d;
+      });
+    });
+    return e || daysBack(29);
+  }
+  const rangeOn = () => !!(ui.dFrom || ui.dTo);
+  function rangeWin(){
+    let to = ui.dTo || TODAY;
+    if(to > TODAY) to = TODAY;
+    let from = ui.dFrom || earliestDate();
+    if(from > to){ const t = from; from = to; to = t; }   // 起止选反了自动对调
+    return { from, to };
+  }
+  // 所有统计窗口统一走这里：设了区间就用区间，没设才按各板块自己的天数
+  function windowOf(days){
+    if(rangeOn()){
+      const w = rangeWin();
+      const n = daysBetween(w.from, w.to) || 1;
+      return { from: w.from, to: w.to, days: n, ranged: true };
+    }
+    const d = days || 1;
+    return { from: daysBack(d - 1), to: TODAY, days: d, ranged: false };
+  }
+  function datesIn(w, cap){
+    const out = [];
+    const cur = new Date(w.from + 'T00:00:00');
+    let guard = 0;
+    while(guard++ < (cap || 400)){
+      const d = dstr(cur);
+      if(d > w.to) break;
+      out.push(d);
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+  const winLabel = w => w.ranged
+    ? fmt(w.from) + ' ~ ' + fmt(w.to) + '（' + w.days + ' 天）'
+    : '近 ' + w.days + ' 天';
+  // 区间求和：产量 / 重标 / 质检 / 标注 / 抽检 / 出勤 / 泰安运营
+  function rangeSummary(w){
+    const dd = db.dailies.filter(x => String(x.date) >= w.from && String(x.date) <= w.to);
+    const ins = db.inspections.filter(x => String(x.date) >= w.from && String(x.date) <= w.to);
+    const ap = db.att.filter(x => String(x.date) >= w.from && String(x.date) <= w.to);
+    const op = (db.ops || []).filter(x => String(x.date) >= w.from && String(x.date) <= w.to);
+    const prod = dd.reduce((a, x) => a + num(x.output, 0), 0);
+    const rw = dd.reduce((a, x) => a + num(x.reworkPack, 0), 0);
+    const qc = dd.reduce((a, x) => a + num(x.qcCount, 0), 0);
+    const tg = dd.reduce((a, x) => a + num(x.tagCount, 0), 0);
+    const workDays = new Set(dd.filter(x => num(x.output, 0) > 0).map(x => String(x.date))).size;
+    const prodPeople = new Set(dd.filter(x => num(x.output, 0) > 0).map(x => x.memberId)).size;
+    const okAtt = ap.filter(x => String(x.status) === '出勤').length;
+    const halfAtt = ap.filter(x => String(x.status) === '请假半天').length;
+    const leaveAtt = ap.filter(x => String(x.status) === '请假一天').length;
+    const qcr = (typeof QC_ROWS !== 'undefined' ? QC_ROWS : [])
+      .filter(r => String(r[0]) >= w.from && String(r[0]) <= w.to);
+    return {
+      days: w.days, prod, rw, qc, tg, workDays, prodPeople,
+      checked: ins.length, errs: ins.filter(i => !i.ok).length,
+      qcRows: qcr.length, qcPeople: new Set(qcr.map(r => String(r[1]))).size,
+      okAtt, halfAtt, leaveAtt, workAtt: okAtt + halfAtt * 0.5,
+      opsDays: op.length,
+      opsOut: op.reduce((a, x) => a + num(x.out, 0), 0),
+      opsQ: op.reduce((a, x) => a + num(x.q, 0), 0),
+      opsOt: op.reduce((a, x) => a + num(x.ot, 0), 0),
+      opsPerf: op.reduce((a, x) => a + num(x.perfTotal, 0), 0)
+    };
+  }
 
   /* ================= 班次 · 日定额 · 岗位变更 ================= */
   // 班次：标注 09:00–18:00，质检 10:00–19:00（未登记的岗位按标注班次算）
@@ -1288,7 +1384,7 @@
     const r = e && e.reason;
     showFatal((r && (r.message || r)) || '未知错误');
   });
-  let ui = { view:'overview', memberId:null, days:7, errDays:7, errMember:'', errTab:'qc', qcDay:'', qcName:'', qcBoard:'', qcKind:'', qcQ:'', staffQ:'', staffLevel:'', staffBatch:'', staffRole:'', staffTeam:'', caseType:'', caseQ:'', growthId:null, boardBatch:'', boardRole:'', boardTeam:'', boardDays:'0', boardFail:false, prodDim:'batch', attTeam:'', attDays:14, attBatch:'', opsDays:30 };
+  let ui = { view:'overview', memberId:null, days:7, errDays:7, errMember:'', errTab:'qc', qcDay:'', qcName:'', qcBoard:'', qcKind:'', qcQ:'', staffQ:'', staffLevel:'', staffBatch:'', staffRole:'', staffTeam:'', caseType:'', caseQ:'', growthId:null, boardBatch:'', boardRole:'', boardTeam:'', boardDays:'0', boardFail:false, prodDim:'batch', attTeam:'', attDays:14, attBatch:'', opsDays:30, dFrom:'', dTo:'' };
   function batchLabel(b){
     if(b === undefined || b === null) return '';
     const s = String(b).trim();
@@ -1302,7 +1398,7 @@
   }
 
   // 产量种子版本：明细口径更新（重标包不计产量）后，老浏览器里的旧数据按新明细重建一次
-  const SEED_VER = 'sync-202612281339';
+  const SEED_VER = 'sync-202612281521';
   // 按共享表同步人员：以姓名为键复用原 id 与在职状态，新增人员补建
     function syncMembersNow(){
       const old = {};
@@ -1428,21 +1524,21 @@
     return 'D';
   }
   function memberStat(id, days){
-    const from = daysBack(days - 1);
-    const arr = inspIn(from, TODAY, id);
+    const w = windowOf(days);
+    const arr = inspIn(w.from, w.to, id);
     const checked = arr.length;
     const errors = arr.filter(i => !i.ok).length;
-    const daily = db.dailies.filter(d => d.memberId === id && d.date >= from && d.date <= TODAY);
+    const daily = db.dailies.filter(d => d.memberId === id && d.date >= w.from && d.date <= w.to);
     const output = daily.reduce((s,d) => s + num(d.output,0), 0);
     const rework = daily.reduce((s,d) => s + num(d.rework,0), 0);
     const rate = rateOf(checked, errors);
     return { checked, errors, rate, output, rework, level: levelOf(rate) };
   }
   function overall(days){
-    const from = daysBack(days - 1);
-    const arr = inspIn(from, TODAY);
+    const w = windowOf(days);
+    const arr = inspIn(w.from, w.to);
     const checked = arr.length, errors = arr.filter(i => !i.ok).length;
-    const daily = db.dailies.filter(d => d.date >= from && d.date <= TODAY);
+    const daily = db.dailies.filter(d => d.date >= w.from && d.date <= w.to);
     const output = daily.reduce((s,d) => s + num(d.output,0), 0);
     const bt = daily.reduce((s,d) => s + num(d.batchTotal,0), 0);
     const bp = daily.reduce((s,d) => s + num(d.batchPassed,0), 0);
@@ -1694,23 +1790,65 @@
   }
 
   /* ================= 视图：总览 ================= */
+  function rangeCardHtml(w){
+    const s = rangeSummary(w);
+    const money = v => (Number(v) || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+    const items = [
+      { k:'正式产量合计', v:s.prod, u:'条', f:`质检 ${s.qc} · 标注 ${s.tg}` },
+      { k:'重标包合计', v:s.rw, u:'条', f:s.rw ? '只记录、不计入正式产量' : '区间内没有重标' },
+      { k:'日均产量', v:s.workDays ? Math.round(s.prod / s.workDays) : 0, u:'条/天', f:`${s.workDays} 个有作业日 / 共 ${s.days} 天` },
+      { k:'有产量人数', v:s.prodPeople, u:'人', f:`区间内出过活的人` },
+      { k:'错因条目', v:s.qcRows, u:'条', f:`涉及 ${s.qcPeople} 人 · 错因台账` },
+      { k:'出勤人天', v:(s.workAtt % 1 ? s.workAtt.toFixed(1) : s.workAtt), u:'人天', f:`全勤 ${s.okAtt} · 半天 ${s.halfAtt} · 请假 ${s.leaveAtt}` },
+      { k:'泰安总产能', v:(s.opsDays ? s.opsOut : '—'), u:(s.opsDays ? '条' : ''), f:(s.opsDays ? `${s.opsDays} 天 · 质量 ${s.opsQ} 个 · 加班 ${s.opsOt.toFixed(1)}h` : '区间内没有运营数据') },
+      { k:'泰安总业绩', v:(s.opsDays ? money(s.opsPerf) : '—'), u:(s.opsDays ? '元' : ''), f:'运营表原值合计' }
+    ];
+    return `<div class="card mb16">
+      <div class="card-h"><h3>区间汇总<span class="sub">${fmt(w.from)} ~ ${fmt(w.to)} · 共 ${w.days} 天 · 下方各板块同步按这个区间统计</span></h3>
+        <button class="btn ghost sm" data-act="range-clear">清除区间</button></div>
+      <div class="card-b"><div class="sumgrid">
+        ${items.map(i => `<div>
+          <div class="sk">${esc(i.k)}</div>
+          <div class="sv">${esc(i.v)}${i.u ? `<small style="font-size:11.5px;font-weight:600;color:var(--ink3);margin-left:3px">${esc(i.u)}</small>` : ''}</div>
+          <div class="sf">${esc(i.f)}</div>
+        </div>`).join('')}
+      </div></div>
+    </div>`;
+  }
+  function rangeBarHtml(){
+    const on = rangeOn();
+    const w = on ? windowOf(ui.days) : null;
+    const tail = on
+      ? `<span class="cur">已按区间统计 · ${fmt(w.from)} ~ ${fmt(w.to)} · ${w.days} 天</span>
+         <button class="btn ghost sm" data-act="range-clear">清除区间</button>`
+      : `<span class="hint">两格都选好日期即按区间统计与求和；留空时各板块按自己的「7/14/30 天」走</span>`;
+    return `<div class="daterange${on ? ' on' : ''}">
+      <span class="lb">日期区间</span>
+      <input type="date" data-act="range-from" value="${esc(ui.dFrom || '')}" max="${TODAY}" title="开始日期">
+      <span class="sep">至</span>
+      <input type="date" data-act="range-to" value="${esc(ui.dTo || '')}" max="${TODAY}" title="结束日期">
+      <div class="seg">${[['7','近7天'],['14','近14天'],['30','近30天'],['month','本月'],['all','全部']].map(p =>
+        `<button data-act="range-preset" data-p="${p[0]}">${p[1]}</button>`).join('')}</div>
+      ${tail}
+    </div>`;
+  }
   function viewOverview(){
     const t = todayStat();
+    const w = windowOf(ui.days);
     const o = overall(ui.days);
     const alerts = computeAlerts();
     const alertPeople = new Set(alerts.filter(a => a.memberId).map(a => a.memberId)).size;
-    const winFrom = daysBack(ui.days - 1);
-    const winOutput = db.dailies.filter(x => String(x.date) >= winFrom && String(x.date) <= TODAY)
+    const winOutput = db.dailies.filter(x => String(x.date) >= w.from && String(x.date) <= w.to)
       .reduce((a, x) => a + num(x.output, 0), 0);
-    const winRework = db.dailies.filter(x => String(x.date) >= winFrom && String(x.date) <= TODAY)
+    const winRework = db.dailies.filter(x => String(x.date) >= w.from && String(x.date) <= w.to)
       .reduce((a, x) => a + num(x.reworkPack, 0), 0);
     const todayRework = db.dailies.filter(x => x.date === TODAY)
       .reduce((a, x) => a + num(x.reworkPack, 0), 0);
     const kpis = [
       { k:'今日作业人数', v:t.people, u:'人', f:'今日有产量记录的人员' },
       { k:'今日产量', v:t.output, u:'条', f:'全员完成条数' + (todayRework ? `，重标 ${todayRework} 条不计` : '') },
-      { k:`近 ${ui.days} 天产量`, v:winOutput, u:'条', f:`日均 ${Math.round(winOutput / ui.days)} 条` + (winRework ? `，重标 ${winRework} 条不计` : '') },
-      { k:'今日抽检', v:t.checked, u:'条', f:`近 ${ui.days} 天共 ${o.checked} 条` },
+      { k:winLabel(w) + '产量', v:winOutput, u:'条', f:`日均 ${Math.round(winOutput / w.days)} 条` + (winRework ? `，重标 ${winRework} 条不计` : '') },
+      { k:'今日抽检', v:t.checked, u:'条', f:`${winLabel(w)}共 ${o.checked} 条` },
       { k:'今日错误率', v: t.rate === null ? '—' : t.rate.toFixed(1), u: t.rate === null ? '' : '%', f:`错误 ${t.errors} / 抽检 ${t.checked}` },
       { k:'题包通过率', v: t.batchTotal ? Math.round(t.batchPassed / t.batchTotal * 100) : '—', u: t.batchTotal ? '%' : '', f:`通过 ${t.batchPassed} / 总 ${t.batchTotal}` },
       { k:'返修数量', v:t.rework, u:'条', f:'今日返修总量' },
@@ -1718,29 +1856,27 @@
     ];
 
     const trend = [], prod = [];
-    for(let k = ui.days - 1; k >= 0; k--){
-      const d = daysBack(k);
+    datesIn(w).forEach(d => {
       const arr = db.inspections.filter(i => i.date === d);
       const err = arr.filter(i => !i.ok).length;
       trend.push({ label: fmt(d), value: arr.length ? err / arr.length * 100 : 0 });
       const out = db.dailies.filter(x => x.date === d).reduce((s,x) => s + num(x.output,0), 0);
       prod.push({ k: fmt(d), v: out, text: out });
-    }
+    });
     // 还没录抽检数据时，总览的趋势图改用「每日合格率」（出勤人天口径），避免一张全 0 的空图
     const hasInsp = db.inspections.length > 0;
     const passTrend = [];
     {
       const earliestP = db.dailies.reduce((a, x) => (!a || String(x.date) < a) ? String(x.date) : a, '');
-      for(let k = ui.days - 1; k >= 0; k--){
-        const dk = daysBack(k);
-        if(earliestP && dk < earliestP) continue;
-        let w = 0, f = 0;
+      datesIn(w).forEach(dk => {
+        if(earliestP && dk < earliestP) return;
+        let ww = 0, f = 0;
         db.dailies.filter(x => String(x.date) === dk).forEach(x => {
           const qc = num(x.qcCount, 0), tg = num(x.tagCount, 0);
-          if(qc > 0 || tg > 0){ w++; if((qc > 0 && qc < QUIZ_MIN) || (tg > 0 && tg < TAG_MIN)) f++; }
+          if(qc > 0 || tg > 0){ ww++; if((qc > 0 && qc < QUIZ_MIN) || (tg > 0 && tg < TAG_MIN)) f++; }
         });
-        if(w) passTrend.push({ label: fmt(dk), value: (w - f) / w * 100 });
-      }
+        if(ww) passTrend.push({ label: fmt(dk), value: (ww - f) / ww * 100 });
+      });
     }
     // 尚未录入抽检数据时，「今日错误率」这张卡也换成今日合格率
     if(!hasInsp){
@@ -1763,11 +1899,10 @@
     const dayKeys = [];
     // 只铺到「最早有产量的那天」，避免 30 天里前段全空、柱子被挤成一条线
     const earliestDaily = db.dailies.reduce((a, x) => (!a || String(x.date) < a) ? String(x.date) : a, '');
-    for(let k = ui.days - 1; k >= 0; k--){
-      const dk = daysBack(k);
-      if(earliestDaily && dk < earliestDaily) continue;
+    datesIn(w).forEach(dk => {
+      if(earliestDaily && dk < earliestDaily) return;
       dayKeys.push(dk);
-    }
+    });
     const batchNames = Array.from(new Set(db.dailies.map(x => batchOfMember(x.memberId)))).sort();
     const roleOf = x => roleOn(mOf(x.memberId), x.date) || '作业员';
     const ROLE_COLORS = { '标注':'#2557d6', '质检':'#e08a1e' };
@@ -1827,10 +1962,12 @@
         <div class="f">${esc(c.f)}</div>
       </div>`).join('')}</div>
 
+      ${w.ranged ? rangeCardHtml(w) : ''}
+
       <div class="grid-2">
         <div class="card">
-          <div class="card-h"><h3>${hasInsp ? '整体错误率趋势' : '每日合格率趋势'}<span class="sub">${hasInsp ? '近 ' + ui.days + ' 天 · 抽检口径' : '出勤人天口径 · 近 ' + ui.days + ' 天'}</span></h3>
-            <div class="seg">${[7,14,30].map(n => `<button data-act="range" data-n="${n}" class="${ui.days===n?'on':''}">${n}天</button>`).join('')}</div>
+          <div class="card-h"><h3>${hasInsp ? '整体错误率趋势' : '每日合格率趋势'}<span class="sub">${hasInsp ? winLabel(w) + ' · 抽检口径' : '出勤人天口径 · ' + winLabel(w)}</span></h3>
+            <div class="seg">${[7,14,30].map(n => `<button data-act="range" data-n="${n}" class="${ui.days===n && !rangeOn()?'on':''}">${n}天</button>`).join('')}</div>
           </div>
           <div class="card-b">${hasInsp
             ? lineChart(trend, { unit:'%', color:'#2557d6', minMax:20, showValues:true })
@@ -1838,7 +1975,7 @@
           ${hasInsp ? '' : `<div class="note" style="padding:0 16px 12px">当天质检 &lt; ${QUIZ_MIN} 条或标注 &lt; ${TAG_MIN} 条记为不合格；合格率 = 达标人天 / 出勤人天。<span class="btn link" data-act="nav" data-view="output">每日明细 →</span></div>`}
         </div>
         <div class="card">
-          <div class="card-h"><h3>每日产量<span class="sub">近 ${ui.days} 天 · 按${ui.prodDim === 'role' ? '岗位' : '批次'}</span></h3>
+          <div class="card-h"><h3>每日产量<span class="sub">${winLabel(w)} · 按${ui.prodDim === 'role' ? '岗位' : '批次'}</span></h3>
             <div class="seg">${[['batch','按批次'],['role','按岗位']].map(p =>
               `<button data-act="prod-dim" data-d="${p[0]}" class="${ui.prodDim === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
           </div>
@@ -1866,7 +2003,7 @@
           ${alertHtml}
         </div>
         <div class="card">
-          <div class="card-h"><h3>错误率排行<span class="sub">近 ${ui.days} 天</span></h3></div>
+          <div class="card-h"><h3>错误率排行<span class="sub">${winLabel(w)}</span></h3></div>
           <div class="card-b">${rank.length ? barsHtml(rank) : '<div class="empty" style="padding:20px 0"><p style="margin:0">暂无抽检数据</p></div>'}</div>
         </div>
       </div>
@@ -1900,6 +2037,10 @@
     const all = Array.from(new Set(db.att.map(x => String(x.date))))
       .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= TODAY).sort();
     if(!all.length) return [];
+    if(rangeOn()){
+      const w = rangeWin();
+      return all.filter(d => d >= w.from && d <= w.to);
+    }
     if(ui.attDays > 0){
       const s = daysBack(ui.attDays - 1);
       return all.filter(d => d >= s);
@@ -2068,7 +2209,7 @@
             ${batchOptions.map(b => `<option value="${esc(b)}" ${ui.attBatch === b ? 'selected' : ''}>${esc(batchLabel(b))}</option>`).join('')}
           </select>
           <div class="seg">${[[0,'全部'],[7,'7天'],[14,'14天'],[30,'30天']].map(p =>
-            `<button data-act="att-days" data-n="${p[0]}" class="${ui.attDays === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
+            `<button data-act="att-days" data-n="${p[0]}" class="${ui.attDays === p[0] && !rangeOn() ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
           <div style="flex:1 1 40px"></div>
           <span class="sub" style="font-size:12px;color:#9aa3b6">出＝出勤 · 半＝请假半天 · 假＝请假一天 · ·＝没上工</span>
         </div>
@@ -2115,8 +2256,18 @@
         <button class="btn ghost" data-act="nav" data-view="data">去数据维护</button></div>`;
     }
     const n = ui.opsDays || 30;
-    let rows = n > 0 ? all.filter(r => r.date >= daysBack(n - 1)) : all;
-    if(!rows.length) rows = all.slice(-Math.max(1, n));
+    const ranged = rangeOn();
+    const w = ranged ? rangeWin() : null;
+    let rows = ranged
+      ? all.filter(r => r.date >= w.from && r.date <= w.to)
+      : (n > 0 ? all.filter(r => r.date >= daysBack(n - 1)) : all);
+    if(!rows.length){
+      if(ranged){
+        return `<div class="empty"><div class="ico">￥</div><p>所选日期区间（${esc(fmt(w.from))} ~ ${esc(fmt(w.to))}）内没有运营数据，换个区间看看。</p>
+          <button class="btn ghost" data-act="range-clear">清除区间</button></div>`;
+      }
+      rows = all.slice(-Math.max(1, n));
+    }
     const last = rows[rows.length - 1];
     const money = v => (Number(v) || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const int = v => (Number(v) || 0).toLocaleString('zh-CN');
@@ -2134,7 +2285,7 @@
       <div class="card mb16">
         <div class="card-h"><h3>每日总产能<span class="sub">泰安基地当天完成条数</span></h3>
           <div class="seg">${[[7,'7天'],[14,'14天'],[30,'30天'],[0,'全部']].map(p =>
-            `<button data-act="ops-days" data-n="${p[0]}" class="${n === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div></div>
+            `<button data-act="ops-days" data-n="${p[0]}" class="${n === p[0] && !rangeOn() ? 'on' : ''}">${p[1]}</button>`).join('')}</div></div>
         <div class="card-b" style="padding:10px 12px 2px">${lineChart(trendOut, { unit:'条', color:'#2557d6', showValues:true })}</div>
       </div>
       <div class="card mb16">
@@ -2166,6 +2317,11 @@
           </tr>`).join('')}</tbody>
         </table></div>
         <div class="note" style="padding:11px 16px">
+          ${ranged ? `<b>区间合计（${esc(fmt(w.from))} ~ ${esc(fmt(w.to))}，${rows.length} 天）：</b>
+            总产能 <b>${int(rows.reduce((a, x) => a + num(x.out, 0), 0))}</b> 条 ·
+            质量 <b>${int(rows.reduce((a, x) => a + num(x.q, 0), 0))}</b> 个 ·
+            加班 <b>${rows.reduce((a, x) => a + num(x.ot, 0), 0).toFixed(1)}</b> 小时 ·
+            总业绩 <b>${money(rows.reduce((a, x) => a + num(x.perfTotal, 0), 0))}</b> 元。<br>` : ''}
           这个板块只统计<b>泰安基地 16 人</b>，其他基地不参与这张运营表；数值直接取自「云雀项目运营」共享表，网页只负责展示。
         </div>
       </div>`;
@@ -2180,18 +2336,23 @@
       .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= TODAY)
       .sort();
     if(!all.length) return [];
-    let from = all[0];
-    if(ui.boardDays > 0){
+    // 只铺到最后一天有数据的日期（不打空白列）
+    const lastDay = all[all.length - 1] < TODAY ? all[all.length - 1] : TODAY;
+    let from = all[0], end = lastDay;
+    if(rangeOn()){
+      const w = rangeWin();
+      if(w.from > from) from = w.from;
+      if(w.to < end) end = w.to;
+    }else if(ui.boardDays > 0){
       const start = daysBack(ui.boardDays - 1);
       if(start > from) from = start;
     }
+    if(from > end) return [];
     const out = [];
     const cur = new Date(from + 'T00:00:00');
-    // 只铺到最后一天有数据的日期（不打空白列）
-    const lastDay = all[all.length - 1] < TODAY ? all[all.length - 1] : TODAY;
-    const end = new Date(lastDay + 'T00:00:00');
+    const stop = new Date(end + 'T00:00:00');
     let guard = 0;
-    while(cur <= end && guard++ < 400){
+    while(cur <= stop && guard++ < 400){
       out.push(dstr(cur));
       cur.setDate(cur.getDate() + 1);
     }
@@ -2423,7 +2584,7 @@
             ${roleOptions.map(r => `<option value="${esc(r)}" ${ui.boardRole === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}
           </select>
           <div class="seg">${[[0,'全部'],[7,'7天'],[14,'14天'],[30,'30天']].map(p =>
-            `<button data-act="board-days" data-n="${p[0]}" class="${ui.boardDays === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
+            `<button data-act="board-days" data-n="${p[0]}" class="${ui.boardDays === p[0] && !rangeOn() ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
           <button class="btn ${ui.boardFail ? 'primary' : 'ghost'} sm" data-act="board-fail">${ui.boardFail ? '只看不合格 ✓' : '只看不合格'}</button>
           <div style="flex:1 1 40px"></div>
           <button class="btn ghost sm" data-act="board-export">导出 CSV</button>
@@ -2503,12 +2664,13 @@
       </tbody></table></div>`;
   }
   function viewStaff(){
+    const w = windowOf(ui.days);
     return `
       <div class="kpis">
         <div class="card kpi"><div class="k">在册人员</div><div class="v">${db.members.filter(m => m.active !== false).length}<small>人</small></div><div class="f">不含已离职</div></div>
         <div class="card kpi"><div class="k">A 级人数</div><div class="v">${db.members.filter(m => memberStat(m.id, ui.days).level === 'A').length}<small>人</small></div><div class="f">错误率 ≤ 10%</div></div>
         <div class="card kpi"><div class="k">D 级人数</div><div class="v">${db.members.filter(m => memberStat(m.id, ui.days).level === 'D').length}<small>人</small></div><div class="f">错误率 &gt; 30%</div></div>
-        <div class="card kpi"><div class="k">统计窗口</div><div class="v" style="font-size:18px">近 ${ui.days} 天</div><div class="f">可在筛选栏切换</div></div>
+        <div class="card kpi"><div class="k">统计窗口</div><div class="v" style="font-size:15px">${winLabel(w)}</div><div class="f">${w.ranged ? '来自上方日期区间' : '可在筛选栏切换'}</div></div>
       </div>
       <div class="card">
         <div class="filters">
@@ -2535,7 +2697,7 @@
               .sort((a,b) => a.localeCompare(b, 'zh-Hans-CN'))
               .map(r => `<option value="${esc(r)}" ${ui.staffRole === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}
           </select>
-          <div class="seg">${[7,14,30].map(n => `<button data-act="range" data-n="${n}" class="${ui.days===n?'on':''}">${n}天</button>`).join('')}</div>
+          <div class="seg">${[7,14,30].map(n => `<button data-act="range" data-n="${n}" class="${ui.days===n && !rangeOn()?'on':''}">${n}天</button>`).join('')}</div>
           <button class="btn ghost sm" data-act="add-member">+ 添加人员</button>
         </div>
         <div id="staffTable">${staffTableHtml()}</div>
@@ -2829,8 +2991,12 @@
           <div class="seg">${[['qc','错因台账（12.17–12.21）'],['insp','抽检错误（原有）']].map(p =>
             `<button data-act="err-tab" data-t="${p[0]}" class="${(ui.errTab || 'qc') === p[0] ? 'on' : ''}">${p[1]}</button>`).join('')}</div>
         </div></div>`;
-    const cur = inspIn(daysBack(ui.errDays - 1), TODAY, ui.errMember);
-    const prevFrom = daysBack(ui.errDays * 2 - 1), prevTo = daysBack(ui.errDays);
+    const w = windowOf(ui.errDays);
+    const cur = inspIn(w.from, w.to, ui.errMember);
+    // 上一个等长区间（用于环比）
+    const prevToD = new Date(w.from + 'T00:00:00'); prevToD.setDate(prevToD.getDate() - 1);
+    const prevFromD = new Date(w.from + 'T00:00:00'); prevFromD.setDate(prevFromD.getDate() - (w.days || 1));
+    const prevFrom = dstr(prevFromD), prevTo = dstr(prevToD);
     const prev = inspIn(prevFrom, prevTo, ui.errMember);
     const tc = typeCount(cur), tp = typeCount(prev);
     const totalErr = Object.keys(tc).reduce((s,k) => s + tc[k], 0);
@@ -2857,17 +3023,17 @@
             <option value="">全部人员</option>
             ${db.members.map(m => `<option value="${esc(m.id)}" ${ui.errMember === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}
           </select>
-          <div class="seg">${[7,14,30].map(n => `<button data-act="err-range" data-n="${n}" class="${ui.errDays===n?'on':''}">${n}天</button>`).join('')}</div>
+          <div class="seg">${[7,14,30].map(n => `<button data-act="err-range" data-n="${n}" class="${ui.errDays===n && !rangeOn()?'on':''}">${n}天</button>`).join('')}</div>
           <span class="muted" style="margin-left:auto">本期抽检 ${cur.length} 条，错误 ${totalErr} 条</span>
         </div>
       </div>
       <div class="grid-2">
         <div class="card">
-          <div class="card-h"><h3>错误类型占比<span class="sub">近 ${ui.errDays} 天</span></h3></div>
+          <div class="card-h"><h3>错误类型占比<span class="sub">${winLabel(w)}</span></h3></div>
           <div class="card-b">${donut(donutData)}</div>
         </div>
         <div class="card">
-          <div class="card-h"><h3>类型明细与环比<span class="sub">对比上一个 ${ui.errDays} 天</span></h3></div>
+          <div class="card-h"><h3>类型明细与环比<span class="sub">对比上一个 ${w.days} 天</span></h3></div>
           <div class="tscroll"><table>
             <thead><tr><th>错误类型</th><th class="num">次数</th><th class="num">占比</th><th class="num">涉及人数</th><th class="num">环比</th></tr></thead>
             <tbody>${rows}</tbody></table></div>
@@ -3063,7 +3229,7 @@
       b.classList.toggle('active', b.dataset.view === v || (v === 'growth' && b.dataset.view === 'staff'));
     });
     const map = { overview:viewOverview, staff:viewStaff, output:viewOutput, att:viewAtt, ops:viewOps, errors:viewErrors, alerts:viewAlerts, cases:viewCases, growth:viewGrowth, data:viewData };
-    $('#view').innerHTML = (map[v] || viewOverview)();
+    $('#view').innerHTML = rangeBarHtml() + (map[v] || viewOverview)();
 
     // 侧栏计数
     const alerts = computeAlerts();
@@ -3845,10 +4011,21 @@
       case 'nav':
         if(!isAdmin() && el.dataset.view === 'data'){ toast('只读浏览模式：数据维护仅管理员可用'); break; }
         ui.view = el.dataset.view; if(ui.view === 'growth' && !ui.growthId) ui.growthId = null; render({ top: true, forceBarsRight: true }); break;
-      case 'range': ui.days = parseInt(el.dataset.n, 10); render(); break;
-      case 'board-days': ui.boardDays = parseInt(el.dataset.n, 10); render(); break;
-      case 'att-days': ui.attDays = parseInt(el.dataset.n, 10); render(); break;
-      case 'ops-days': ui.opsDays = parseInt(el.dataset.n, 10); render(); break;
+      case 'range': ui.days = parseInt(el.dataset.n, 10); ui.dFrom = ''; ui.dTo = ''; render(); break;
+      case 'board-days': ui.boardDays = parseInt(el.dataset.n, 10); ui.dFrom = ''; ui.dTo = ''; render(); break;
+      case 'att-days': ui.attDays = parseInt(el.dataset.n, 10); ui.dFrom = ''; ui.dTo = ''; render(); break;
+      case 'ops-days': ui.opsDays = parseInt(el.dataset.n, 10); ui.dFrom = ''; ui.dTo = ''; render(); break;
+      case 'range-preset': {
+        const p = el.dataset.p;
+        if(p === 'month'){ ui.dFrom = TODAY.slice(0, 8) + '01'; ui.dTo = TODAY; }
+        else if(p === 'all'){ ui.dFrom = earliestDate(); ui.dTo = TODAY; }
+        else {
+          const dn = parseInt(p, 10) || 7;
+          ui.dFrom = daysBack(dn - 1); ui.dTo = TODAY;
+        }
+        render(); break;
+      }
+      case 'range-clear': ui.dFrom = ''; ui.dTo = ''; render(); toast('已清除日期区间，恢复各板块自己的天数'); break;
       case 'board-fail': ui.boardFail = !ui.boardFail; render(); break;
       case 'prod-dim': ui.prodDim = el.dataset.d === 'role' ? 'role' : 'batch'; render(); break;
       case 'board-export': exportBoardCSV(); break;
@@ -3912,6 +4089,20 @@
       return;
     }
     if(el.dataset && el.dataset.act === 'staff-level'){ ui.staffLevel = el.value; render(); }
+    if(el.dataset && el.dataset.act === 'range-from'){
+      let v = String(el.value || '');
+      if(v > TODAY) v = TODAY;
+      ui.dFrom = v;
+      if(ui.dTo && ui.dFrom && ui.dFrom > ui.dTo){ const t = ui.dFrom; ui.dFrom = ui.dTo; ui.dTo = t; }
+      render(); return;
+    }
+    if(el.dataset && el.dataset.act === 'range-to'){
+      let v = String(el.value || '');
+      if(v > TODAY) v = TODAY;
+      ui.dTo = v;
+      if(ui.dFrom && ui.dTo && ui.dFrom > ui.dTo){ const t = ui.dFrom; ui.dFrom = ui.dTo; ui.dTo = t; }
+      render(); return;
+    }
     if(el.dataset && el.dataset.act === 'board-batch'){ ui.boardBatch = el.value; render(); }
     if(el.dataset && el.dataset.act === 'board-role'){ ui.boardRole = el.value; render(); }
     if(el.dataset && el.dataset.act === 'board-team'){ ui.boardTeam = el.value; render(); }
